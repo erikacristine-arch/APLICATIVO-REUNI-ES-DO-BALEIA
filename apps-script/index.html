@@ -340,6 +340,18 @@ table.tot tr.win td{background:color-mix(in srgb,#E07B00 12%,var(--card));font-w
 .pg-ou{font-weight:700;color:var(--mute);text-align:center;margin:12px 0 4px}
 .pg-none{color:var(--mute);padding:20px 0;text-align:center}
 mark{background:light-dark(#ffe58a,#7a6200);color:inherit;border-radius:3px}
+
+/* Fundo da capa: baleia sobre BH */
+body.capa{background:#FAF9F4}
+html[data-theme=dark] body.capa{background:#0e1424}
+body.capa:before{content:"";position:fixed;inset:0;z-index:-1;background:url(/fundo-baleia.webp) center bottom/cover no-repeat;pointer-events:none}
+html[data-theme=dark] body.capa:before{background-image:linear-gradient(rgba(14,20,36,.8),rgba(14,20,36,.8)),url(/fundo-baleia.webp)}
+#home.capa .ceu{height:clamp(120px,22vw,260px)}
+@media(max-width:620px){
+ body.capa:before{position:absolute;top:66px;bottom:auto;height:52vw;background:url(/fundo-baleia-m.webp) 45% 0/125% auto no-repeat;-webkit-mask-image:linear-gradient(#000 62%,transparent);mask-image:linear-gradient(#000 62%,transparent)}
+ html[data-theme=dark] body.capa:before{background-image:linear-gradient(rgba(14,20,36,.8),rgba(14,20,36,.8)),url(/fundo-baleia-m.webp)}
+ #home.capa .ceu{height:28vw}}
+#home.capa .canopy i{opacity:.2}
 </style>
 <script>
 (function(){var errs=[];function show(msg){function put(){var d=document.getElementById('rn-diag');if(!d){d=document.createElement('div');d.id='rn-diag';d.style.cssText='position:fixed;left:12px;right:12px;top:12px;z-index:99;background:#fff3f3;color:#7a1010;border:2px solid #C62828;border-radius:12px;padding:12px 14px;font:15px/1.4 system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.2)';document.body.appendChild(d)}d.textContent=msg}if(document.body)put();else document.addEventListener('DOMContentLoaded',put)}
@@ -400,7 +412,7 @@ document.addEventListener('DOMContentLoaded',function(){window.rnTemaBtn()})})()
   <div class="jlist" id="bs-l" style="padding-top:4px"></div></div></div>
 <div class="panel" id="codebox" hidden role="dialog" aria-modal="true" aria-labelledby="cb-h">
   <h3 id="cb-h"></h3><p id="cb-p"></p>
-  <form id="cb-f" autocomplete="off"><input type="text" id="cb-in" inputmode="text" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="palavra-código" style="width:100%;font:600 22px Barlow,sans-serif;text-align:center;min-height:52px;border:1.5px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink);text-transform:lowercase">
+  <form id="cb-f" autocomplete="off"><div style="position:relative"><input type="password" id="cb-in" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="palavra-código" style="width:100%;font:600 22px Barlow,sans-serif;text-align:center;min-height:52px;border:1.5px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink);text-transform:lowercase;padding:0 76px"><button type="button" id="cb-ver" aria-label="Mostrar a palavra" aria-pressed="false" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--mute);font:600 13px Barlow,sans-serif;padding:8px;cursor:pointer;min-height:40px">Mostrar</button></div>
   <p id="cb-err" class="note" style="color:var(--red);min-height:1.4em;margin:6px 0 10px"></p>
   <div class="tools" style="justify-content:flex-end"><button type="button" class="btn ghost" id="cb-x">Cancelar</button><button type="submit" class="btn blue" id="cb-ok">Entrar</button></div></form>
 </div>
@@ -1123,8 +1135,10 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     const r = REUN.find((x) => x.id === reuId(secaoNome(), S.data));
     b.hidden = !(r && PON());
   }, renderHome2 = function() {
+    homeEl.classList.toggle("capa", VIEW === "capa");
+    document.body.classList.toggle("capa", VIEW === "capa");
     if (VIEW === "capa") {
-      homeEl.innerHTML = installHTML() + `<div class="cap"><h2>Escolha a sua se\xE7\xE3o</h2></div><p class="capsub">Cada se\xE7\xE3o tem uma palavra-c\xF3digo. Digite uma vez e este aparelho fica liberado para a sua se\xE7\xE3o; as outras continuam fechadas.</p>
+      homeEl.innerHTML = `<div class="ceu" aria-hidden="true"></div>` + installHTML() + `<div class="cap"><h2>Escolha a sua se\xE7\xE3o</h2></div><p class="capsub">Cada se\xE7\xE3o tem uma palavra-c\xF3digo. Digite uma vez e este aparelho fica liberado para a sua se\xE7\xE3o; as outras continuam fechadas.</p>
     <div class="tree"><div class="canopy" aria-hidden="true"><i></i><i></i><i></i></div>` + GRUPOS.map(([g, c, ss], gi) => `<div class="trow ${gi % 2 ? "r" : "l"}" style="--c:${c};grid-row:${Math.floor(gi / 2) + 1}"><div class="tcard"><h3>${g}</h3>${ss.map((s) => {
         const n = COUNTS[s] || 0, u = unlocked(s);
         return `<button type="button" class="leaf" data-pick="${esc(s)}">${logoImg(s) || '<span class="dot"></span>'}<span><b>${esc(shortSec(s))}</b><small>${u ? "liberada" : "pede o c\xF3digo"}${n ? " \xB7 " + n + (n === 1 ? " reuni\xE3o" : " reuni\xF5es") : ""}</small></span></button>`;
@@ -1240,6 +1254,12 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       });
     }, "Se continuar, ela ser\xE1 substitu\xEDda por uma reuni\xE3o nova.");
   }, askCode2 = function(sec, h, p, fn) {
+    cbIn.type = "password";
+    {
+      const v = document.getElementById("cb-ver");
+      v.textContent = "Mostrar";
+      v.setAttribute("aria-pressed", "false");
+    }
     document.getElementById("cb-h").textContent = h;
     document.getElementById("cb-p").textContent = p;
     cbIn.value = "";
@@ -3615,6 +3635,13 @@ ${hhmm(t + d)}` : "";
   renderHome2();
   const cb = document.getElementById("codebox"), cbIn = document.getElementById("cb-in"), cbErr = document.getElementById("cb-err");
   let cbFn = null;
+  document.getElementById("cb-ver").onclick = (e) => {
+    const ver = cbIn.type === "password";
+    cbIn.type = ver ? "text" : "password";
+    e.currentTarget.textContent = ver ? "Ocultar" : "Mostrar";
+    e.currentTarget.setAttribute("aria-pressed", String(ver));
+    cbIn.focus();
+  };
   document.getElementById("cb-x").onclick = () => {
     cb.hidden = true;
   };
