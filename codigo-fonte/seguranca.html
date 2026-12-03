@@ -252,7 +252,7 @@ const SCHEMA=[
   {pair:[{k:'emergNome',type:'text',l:'Contato de emergência do grupo',hint:'quem fica de plantão na cidade'},{k:'emergTel',type:'tel',l:'Telefone do contato de emergência'}]}]},
  {id:'saude',t:'Saúde',items:[
   {k:'fichas',type:'yn',l:'O chefe de seção possui todas as fichas médicas atualizadas dos jovens e dos escotistas?'},
-  {k:'fichasAceite',type:'aceite',req:1,when:['fichas','Sim'],l:'Declaração do chefe de seção sobre as fichas médicas'},
+  {k:'fichasAceite',type:'aceite',req:1,when:['fichas','Sim'],l:'Declaração de quem elaborou o plano sobre as fichas médicas'},
   {k:'fichasFaltam',type:'area',l:'Quais fichas estão faltando ou desatualizadas?',req:1,when:['fichas','Não'],min:2},
   {k:'caixaPS',type:'yn',l:'Será utilizada uma caixa de Primeiros Socorros?'},
   {k:'caixaOk',type:'yn',l:'Ela está completa e com os itens dentro da validade e em condições de uso?',pre:'Se sim, ',when:['caixaPS','Sim']}]},
@@ -439,9 +439,14 @@ function listHTML(i){
   return `<div class="list" style="--cols:${i.cols.length}">${rows.map((r,n)=>`<div class="lrow">${i.cols.map(([c,l],ci)=>`<div><label for="f-${i.k}.${n}.${c}">${esc(l)}${ci===0?' <em style="color:var(--red);font-style:normal">*</em>':''}</label><input type="text" id="f-${i.k}.${n}.${c}" data-k="${i.k}.${n}.${c}" value="${esc((r||{})[c])}"></div>`).join('')}<button type="button" class="x" data-rm="${i.k}.${n}" aria-label="Remover linha">×</button></div>`).join('')}
   <button type="button" class="btn ghost sm add" data-add="${i.k}">+ ${esc(i.add)}</button></div>`;
 }
-const DECL_FICHAS='declaro que revisei pessoalmente as fichas médicas de todos os jovens e escotistas que participarão desta atividade, que estão atualizadas e assinadas pelos responsáveis, que levarei as fichas comigo durante toda a atividade e que repassei à equipe de adultos as informações de saúde necessárias (medicações e horários, alergias, restrições alimentares e cuidados especiais).';
-function aceiteHTML(i){const nome=String(S.chefe||'').trim();
-  return `<label class="aceite"><input type="checkbox" data-aceite="${i.k}" ${S[i.k]===true?'checked':''}><span>Eu, <b data-chefenome>${nome?esc(nome):'(preencha o Chefe de Seção na Identificação)'}</b>, chefe de seção, ${DECL_FICHAS}</span></label>`}
+const RESTO_FICHAS='que estão atualizadas e assinadas pelos responsáveis, que estarão com a chefia durante toda a atividade e que as informações de saúde necessárias (medicações e horários, alergias, restrições alimentares e cuidados especiais) foram repassadas à equipe de adultos.';
+function declFichas(){const el=String(S.elaborador||'').trim(),ch=String(S.chefe||'').trim(),mesmo=el&&ch&&el.toLowerCase()===ch.toLowerCase();
+  const quem=el||'(preencha "Elaborado por" na Identificação)';
+  const corpo=mesmo?`chefe de seção e responsável por este plano, declaro que revisei pessoalmente as fichas médicas de todos os jovens e escotistas que participarão desta atividade, ${RESTO_FICHAS}`
+    :`responsável pela elaboração deste plano, declaro que conferi junto à chefia da seção${ch?' ('+ch+')':''} que as fichas médicas de todos os jovens e escotistas que participarão desta atividade estão em seu poder, atualizadas e assinadas pelos responsáveis, que estarão com a chefia durante toda a atividade e que as informações de saúde necessárias (medicações e horários, alergias, restrições alimentares e cuidados especiais) foram repassadas à equipe de adultos.`;
+  return {quem,corpo}}
+function aceiteHTML(i){const d=declFichas();
+  return `<label class="aceite"><input type="checkbox" data-aceite="${i.k}" ${S[i.k]===true?'checked':''}><span data-decl>Eu, <b>${esc(d.quem)}</b>, ${esc(d.corpo)}</span></label>`}
 function attachHTML(i){
   const files=S[i.k];
   return `<div class="att" data-drop="${i.k}"><div class="row"><button type="button" class="btn blue sm" data-pick="${i.k}">${files.length?'Adicionar outro arquivo':'Enviar arquivo'}</button><p>Foto ou PDF · arraste aqui</p></div>
@@ -547,7 +552,7 @@ F.addEventListener('input',e=>{const t=e.target;
   else if(t.dataset.aceite){S[t.dataset.aceite]=t.checked;S.fichasAceiteEm=t.checked?new Date().toISOString():''}
   else if(t.type==='checkbox'){S[t.name]=[...F.querySelectorAll(`input[name="${t.name}"]:checked`)].map(x=>x.value)}
   else if(t.dataset.k){setVal(t.dataset.k,t.value);const pk=t.dataset.k.split('.');
-    if(t.dataset.k==='chefe')F.querySelectorAll('[data-chefenome]').forEach(b=>b.textContent=t.value.trim()||'(preencha o Chefe de Seção na Identificação)');
+    if(t.dataset.k==='chefe'||t.dataset.k==='elaborador'){const d=declFichas();F.querySelectorAll('[data-decl]').forEach(b=>b.innerHTML=`Eu, <b>${esc(d.quem)}</b>, ${esc(d.corpo)}`)}
     const isPlace=pk.length===3&&(pk[0]==='postos'||pk[0]==='hospitais');
     if(isPlace&&pk[2]==='dist'){S[pk[0]][pk[1]].auto=0;const a=document.getElementById(`auto-${pk[0]}-${pk[1]}`);if(a)a.textContent=''}
     if(isPlace&&pk[2]==='maps'){const p=parseMaps(t.value),slot=S[pk[0]][pk[1]];
@@ -926,8 +931,8 @@ function makePdf(imgAtts,extraPages,allFiles){
       case 'choice':return ynRow(i.l,S[i.k],i.opts);
       case 'area':return area(i.l,S[i.k],i.min||3);
       case 'list':return table(i);
-      case 'aceite':{const ok=S[i.k]===true,nome=String(S.chefe||'').trim()||'________________________';
-        const t=doc.splitTextToSize(txt(`Eu, ${nome}, chefe de seção, ${DECL_FICHAS}`),W-12);const h=t.length*LH+(S.fichasAceiteEm?LH:0)+6;
+      case 'aceite':{const ok=S[i.k]===true,dd=declFichas(),nome=String(S.elaborador||'').trim()||'________________________';
+        const t=doc.splitTextToSize(txt(`Eu, ${nome}, ${dd.corpo}`),W-12);const h=t.length*LH+(S.fichasAceiteEm?LH:0)+6;
         y+=1.4;ensure(h+3);doc.setFillColor(253,236,240);doc.setDrawColor(200,30,60);doc.setLineWidth(.5);doc.rect(M,y,W,h,'FD');
         doc.setLineWidth(.4);doc.rect(M+2.5,y+2.6,4,4);if(ok){doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(200,30,60);doc.text('X',M+3.45,y+5.95);doc.setTextColor(0)}
         doc.setFont('helvetica','normal');doc.setFontSize(FS);t.forEach((l,n)=>doc.text(l,M+9,y+5.6+n*LH));
