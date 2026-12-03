@@ -158,6 +158,16 @@ section.card{border-top:5px solid var(--c)}
 .alertbox{border:2px solid #C81E3C;background:light-dark(#fdecf0,#3a1520);border-radius:12px;padding:12px 14px}
 .alertbox .tag{display:inline-block;background:#C81E3C;color:#fff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;margin-bottom:6px;letter-spacing:.02em}
 .alertbox .lrow{background:var(--card)}
+.jlist{display:grid;gap:12px;margin-top:10px}
+.jcard{background:var(--card);border:1px solid light-dark(#f0bec8,#5a2533);border-radius:12px;padding:10px 12px}
+.jhead{display:flex;gap:8px;align-items:flex-end}.jhead label{font-size:13px;color:var(--mute);display:block;margin-bottom:4px}
+.jhead input{color:light-dark(#A3162F,#ff9fb1);font-weight:700}
+.jbody{margin-top:6px}.jq{border-top:1px dashed var(--line);padding:8px 0 4px}
+.jq .ynrow .lbl{font-size:15px}
+.jsub{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:6px}.jsub label{font-size:13px;color:var(--mute);display:block;margin-bottom:3px}
+.jsub[hidden],.jbody[hidden],.jhint[hidden]{display:none}
+.jhint{font-size:13px;color:var(--mute);margin:6px 0 0}
+.bad .jlist{outline:2px solid var(--red);outline-offset:4px;border-radius:12px}
 .alertbox .lrow input[data-k$=".jovem"]{color:light-dark(#A3162F,#ff9fb1);font-weight:600}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
@@ -235,6 +245,12 @@ const SEC=(()=>{let v='';try{v=new URLSearchParams(location.search).get('secao')
 const SECOES=['Ninhada 1','Ninhada 2','Alcateia Lobo Guará','Alcateia Sabiá','Alcateia Túnel do Morcego','Tropa Escoteira Hussardos','Tropa Escoteira Lis de Ouro','Tropa Escoteira Scorpions','Tropa Sênior Botocudos Pankas','Tropa Sênior Kakremaan','Clã Zulu Mac Smyth','Outra'];
 const FRET='Fretado (ônibus/van)',PUB='Transporte público',PART='Carros particulares';
 const JOV=['jovem','Jovem (nome e sobrenome)'];
+const JQ=[['med','Usa medicação?',[['remedio','Medicamento'],['dose','Dose e horário'],['quem','Quem administra']]],
+ ['aMed','Alergia a medicamento?',[['aMedQual','Qual medicamento']]],
+ ['aPic','Alergia a picada de inseto?',[['aPicQual','Qual inseto e reação']]],
+ ['aAlim','Alergia ou restrição alimentar?',[['aAlimQual','Qual alimento ou restrição']]],
+ ['aOut','Outra alergia?',[['aOutQual','Qual']]],
+ ['cond','Condição de saúde que exige cuidado? (asma, diabetes, epilepsia etc.)',[['condQual','Qual condição']]]];
 const COLORS={identificacao:'#3955A4',equipe:'#7B4FB8',saude:'#D6457A',local:'#2E8B57',riscos:'#E07B00',transporte:'#0F8A9D',comunicacao:'#5A6ACF',emergencia:'#C62828',assinaturas:'#4A5568'};
 const SCHEMA=[
  {id:'identificacao',t:'Identificação',items:[
@@ -250,14 +266,8 @@ const SCHEMA=[
  {id:'saude',t:'Saúde',items:[
   {k:'fichas',type:'yn',l:'O chefe de seção possui todas as fichas médicas atualizadas dos jovens e dos escotistas?'},
   {k:'fichasFaltam',type:'area',l:'Quais fichas estão faltando ou desatualizadas?',req:1,when:['fichas','Não'],min:2},
-  {k:'medic',type:'yn',l:'Algum jovem faz uso de medicação?'},
-  {k:'medicList',type:'list',alert:1,l:'Jovens que fazem uso de medicação',req:1,when:['medic','Sim'],add:'Adicionar jovem',cols:[JOV,['remedio','Medicamento'],['dose','Dose e horário'],['quem','Quem administra']]},
-  {k:'alim',type:'yn',l:'Algum jovem tem alergia ou restrição alimentar?'},
-  {k:'alimList',type:'list',alert:1,l:'Jovens com alergia ou restrição alimentar',req:1,when:['alim','Sim'],add:'Adicionar jovem',cols:[JOV,['alergia','Alergia ou restrição'],['cuidado','Cuidados']]},
-  {k:'alerg',type:'yn',l:'Algum jovem tem alergia a medicamentos, picadas de insetos ou outras?'},
-  {k:'alergList',type:'list',alert:1,l:'Jovens com outras alergias',req:1,when:['alerg','Sim'],add:'Adicionar jovem',cols:[JOV,['alergia','Alergia'],['cuidado','Cuidados']]},
-  {k:'cond',type:'yn',l:'Algum jovem tem condição de saúde que exige cuidado? (asma, diabetes, epilepsia etc.)'},
-  {k:'condList',type:'list',alert:1,l:'Jovens com condição de saúde',req:1,when:['cond','Sim'],add:'Adicionar jovem',cols:[JOV,['condicao','Condição'],['cuidado','O que fazer em caso de crise']]},
+  {k:'saudeJov',type:'yn',l:'Algum jovem usa medicação, tem alergia (remédio, picada de inseto, alimento) ou condição de saúde que exige cuidado?'},
+  {k:'jovSaude',type:'jovens',req:1,when:['saudeJov','Sim'],l:'Jovens com cuidados de saúde'},
   {k:'caixaPS',type:'yn',l:'Será utilizada uma caixa de Primeiros Socorros?'},
   {k:'caixaOk',type:'yn',l:'Ela está completa e com os itens dentro da validade e em condições de uso?',pre:'Se sim, ',when:['caixaPS','Sim']}]},
  {id:'local',t:'Local',items:[
@@ -337,11 +347,22 @@ const slug=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\
 let S={};
 try{S=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){S={}}
 delete S.aprov;delete S.ressalvas;
+migraSaude(S);
+function migraSaude(S){const old=['medicList','alimList','alergList','condList'];if(!old.some(k=>Array.isArray(S[k])&&S[k].length)&&!['medic','alim','alerg','cond'].some(k=>S[k]))return;
+  if(!Array.isArray(S.jovSaude)||!S.jovSaude.some(r=>r&&r.jovem)){const by=new Map(),get=n=>{const k=String(n||'').trim();if(!k)return null;const kk=k.toLowerCase();if(!by.has(kk))by.set(kk,{jovem:k});return by.get(kk)};
+    const cu=(r,c)=>{c=String(c||'').trim();if(c)r.cuidado=r.cuidado?r.cuidado+'; '+c:c};
+    for(const x of S.medicList||[]){const r=get(x&&x.jovem);if(!r)continue;r.med='Sim';r.remedio=x.remedio||'';r.dose=x.dose||'';r.quem=x.quem||''}
+    for(const x of S.alimList||[]){const r=get(x&&x.jovem);if(!r)continue;r.aAlim='Sim';r.aAlimQual=x.alergia||'';cu(r,x.cuidado)}
+    for(const x of S.alergList||[]){const r=get(x&&x.jovem);if(!r)continue;const t=String(x.alergia||'');const k=/picad|inset|abelha|vespa|formiga|mosquito|marimbondo/i.test(t)?'aPic':/medic|rem[eé]d|dipirona|penicil|amoxi|ibupro|antibi|paracet|aas|aspirin/i.test(t)?'aMed':'aOut';r[k]='Sim';r[k+'Qual']=t;cu(r,x.cuidado)}
+    for(const x of S.condList||[]){const r=get(x&&x.jovem);if(!r)continue;r.cond='Sim';r.condQual=x.condicao||'';cu(r,x.cuidado)}
+    S.jovSaude=[...by.values()];
+    const yn=['medic','alim','alerg','cond'].map(k=>S[k]);if(!S.saudeJov)S.saudeJov=S.jovSaude.length||yn.includes('Sim')?'Sim':(yn.length&&yn.every(v=>v==='Não')?'Não':'')}
+  for(const k of [...old,'medic','alim','alerg','cond'])delete S[k]}
 if(S.fretado==='Sim'&&!S.transpTipo)S.transpTipo=[FRET];
 if(S.secao&&!SECOES.includes(S.secao)){S.secaoOutra=S.secao;S.secao='Outra'}
 const secaoNome=()=>SEC;
 function defaults(){S.secao=SEC;for(const i of ALL)if(i.def&&S[i.k]==null)S[i.k]=i.def==='today'?today():i.def;
-  for(const i of ALL)if((i.type==='places'||i.type==='list'||i.type==='attach')&&!Array.isArray(S[i.k]))S[i.k]=[];
+  for(const i of ALL)if((i.type==='places'||i.type==='list'||i.type==='attach'||i.type==='jovens')&&!Array.isArray(S[i.k]))S[i.k]=[];
   if(!Array.isArray(S.transpTipo))S.transpTipo=[]}
 defaults();
 
@@ -412,6 +433,7 @@ function visible(i){
 const val=k=>{const p=k.split('.');return p.length===3?((S[p[0]]||[])[p[1]]||{})[p[2]]:S[k]};
 function filled(i){const v=S[i.k];
   if(i.type==='list')return Array.isArray(v)&&v.some(r=>r&&String(r[i.cols[0][0]]||'').trim());
+  if(i.type==='jovens')return Array.isArray(v)&&v.some(r=>r&&String(r.jovem||'').trim());
   if(i.type==='attach'||i.type==='choice')return Array.isArray(v)&&v.length>0;
   return v!=null&&String(v).trim()!==''}
 function required(){const r=[];
@@ -434,11 +456,20 @@ function field(i){
   const extra=i.k==='mapsLink'?`<div class="mapinfo" id="mapinfo"></div>`:(i.k==='dataIni'||i.k==='dataFim'?`<div class="wd" id="wd-${i.k}">${esc(weekday(v))}</div>`:'');
   return lbl+`<input type="${t}" id="${id}" data-k="${i.k}" value="${esc(v)}"${list}${i.k==='mapsLink'?' placeholder="https://www.google.com/maps/place/… ou -19.92, -43.93"':''}>`+dl+extra;
 }
-function seg(k,opts){return `<div class="seg" role="radiogroup">${opts.map(o=>`<label class="${o==='Sim'?'':'no'}"><input type="radio" name="${k}" value="${esc(o)}" ${S[k]===o?'checked':''}>${esc(o)}</label>`).join('')}</div>`}
+function seg(k,opts){return `<div class="seg" role="radiogroup">${opts.map(o=>`<label class="${o==='Sim'?'':'no'}"><input type="radio" name="${k}" value="${esc(o)}" ${val(k)===o?'checked':''}>${esc(o)}</label>`).join('')}</div>`}
 function listHTML(i){
   const rows=S[i.k].length?S[i.k]:[{}];
   return `<div class="list" style="--cols:${i.cols.length}">${rows.map((r,n)=>`<div class="lrow">${i.cols.map(([c,l],ci)=>`<div><label for="f-${i.k}.${n}.${c}">${esc(l)}${ci===0?' <em style="color:var(--red);font-style:normal">*</em>':''}</label><input type="text" id="f-${i.k}.${n}.${c}" data-k="${i.k}.${n}.${c}" value="${esc((r||{})[c])}"></div>`).join('')}<button type="button" class="x" data-rm="${i.k}.${n}" aria-label="Remover linha">×</button></div>`).join('')}
   <button type="button" class="btn ghost sm add" data-add="${i.k}">+ ${esc(i.add)}</button></div>`;
+}
+function jovHTML(i){
+  const rows=S[i.k].length?S[i.k]:[{}];
+  return `<div class="jlist">${rows.map((r,n)=>{r=r||{};const b=`${i.k}.${n}.`,tem=!!String(r.jovem||'').trim();
+    return `<div class="jcard" data-jcard="${n}"><div class="jhead"><div style="flex:1"><label for="f-${b}jovem">Jovem ${n+1} · nome e sobrenome <em style="color:var(--red);font-style:normal">*</em></label><input type="text" id="f-${b}jovem" data-k="${b}jovem" value="${esc(r.jovem)}" placeholder="Ex.: Felipe Souza" autocomplete="off"></div><button type="button" class="x" data-rm="${i.k}.${n}" aria-label="Remover jovem">×</button></div>
+    <div class="jbody"${tem?'':' hidden'}>${JQ.map(([q,l,fs])=>`<div class="jq"><div class="ynrow"><span class="lbl">${esc(l)}</span>${seg(b+q,SN)}</div><div class="jsub" data-jsub="${b+q}"${r[q]==='Sim'?'':' hidden'}>${fs.map(([c,cl])=>`<div><label for="f-${b+c}">${esc(cl)}</label><input type="text" id="f-${b+c}" data-k="${b+c}" value="${esc(r[c])}"></div>`).join('')}</div></div>`).join('')}
+    <div class="jq"><label class="lbl" for="f-${b}cuidado">Cuidados e o que fazer em caso de reação ou crise</label><textarea id="f-${b}cuidado" data-k="${b}cuidado" rows="2">${esc(r.cuidado)}</textarea></div></div>
+    <p class="jhint"${tem?' hidden':''}>Escreva o nome para abrir as perguntas deste jovem.</p></div>`}).join('')}
+  <button type="button" class="btn ghost sm add" data-jadd="${i.k}">+ Adicionar outro jovem</button></div>`;
 }
 function attachHTML(i){
   const files=S[i.k];
@@ -463,6 +494,7 @@ function item(i){
     return `<div class="q${sub}"${vis} data-f="${i.k}"><div class="ynrow"><span class="lbl">${esc(i.l)}</span>${seg(i.k,i.opts||SN)}</div>${m}</div>`}
   if(i.type==='choice')return `<div class="q"${vis} data-f="${i.k}"><span class="lbl">${esc(i.l)}${i.req?' <em>*</em>':''} <span class="hint">· ${esc(i.hint)}</span></span><div class="choice">${i.opts.map(o=>`<label><input type="checkbox" name="${i.k}" value="${esc(o)}" ${S[i.k].includes(o)?'checked':''}>${esc(o)}</label>`).join('')}</div></div>`;
   if(i.type==='list')return `<div class="q${sub}"${vis} data-f="${i.k}"><div class="${i.alert?'alertbox':''}">${i.alert?'<span class="tag">Informação importante</span>':''}<span class="lbl">${esc(i.l)}${i.req?' <em>*</em>':''}</span>${listHTML(i)}</div></div>`;
+  if(i.type==='jovens')return `<div class="q${sub}"${vis} data-f="${i.k}"><div class="alertbox"><span class="tag">Informação importante</span><span class="lbl">${esc(i.l)} <em>*</em> <span class="hint">· um cartão por jovem, com tudo junto</span></span>${jovHTML(i)}</div></div>`;
   if(i.type==='attach')return `<div class="q${sub}"${vis} data-f="${i.k}"><span class="lbl">${esc(i.l)}${i.req?' <em>*</em>':''}${i.hint?` <span class="hint">· ${esc(i.hint)}</span>`:''}</span>${attachHTML(i)}</div>`;
   if(i.type==='places'){let h='';
     for(let n=0;n<i.n;n++){const p=S[i.k][n]||{};const b=`${i.k}.${n}.`;const r=n===0?' <em>*</em>':'';
@@ -540,9 +572,10 @@ function mapInfo(){
 let saveT;function persist(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Rascunho muito grande para salvar no navegador')}},300)}
 function setVal(k,v){const p=k.split('.');if(p.length===3){S[p[0]]=S[p[0]]||[];S[p[0]][p[1]]=S[p[0]][p[1]]||{};S[p[0]][p[1]][p[2]]=v}else S[k]=v}
 F.addEventListener('input',e=>{const t=e.target;
-  if(t.type==='radio')S[t.name]=t.value;
+  if(t.type==='radio'){setVal(t.name,t.value);if(t.name.split('.').length===3){const sb=F.querySelector(`[data-jsub="${t.name}"]`);if(sb)sb.hidden=t.value!=='Sim'}}
   else if(t.type==='checkbox'){S[t.name]=[...F.querySelectorAll(`input[name="${t.name}"]:checked`)].map(x=>x.value)}
   else if(t.dataset.k){setVal(t.dataset.k,t.value);const pk=t.dataset.k.split('.');
+    if(pk.length===3&&pk[2]==='jovem'){const c=t.closest('.jcard');if(c){const on=!!t.value.trim();c.querySelector('.jbody').hidden=!on;c.querySelector('.jhint').hidden=on}}
     const isPlace=pk.length===3&&(pk[0]==='postos'||pk[0]==='hospitais');
     if(isPlace&&pk[2]==='dist'){S[pk[0]][pk[1]].auto=0;const a=document.getElementById(`auto-${pk[0]}-${pk[1]}`);if(a)a.textContent=''}
     if(isPlace&&pk[2]==='maps'){const p=parseMaps(t.value),slot=S[pk[0]][pk[1]];
@@ -560,10 +593,11 @@ F.addEventListener('click',e=>{const t=e.target.closest('button,input')||e.targe
   if(d.next){goSection(d.next);return}
   if(d.clr){const [k,n]=d.clr.split('.');S[k][n]={};setPlaceDom(k,+n);persist();refresh();return}
   if(d.add){const i=ITEMS[d.add];if(!S[i.k].length)S[i.k].push({});S[i.k].push({});persist();rerender(i.k);const n=S[i.k].length-1;document.getElementById(`f-${i.k}.${n}.${i.cols[0][0]}`)?.focus();return}
+  if(d.jadd){const k=d.jadd;if(!S[k].length)S[k].push({});S[k].push({});persist();rerender(k);document.getElementById(`f-${k}.${S[k].length-1}.jovem`)?.focus();return}
   if(d.rm){const [k,n]=d.rm.split('.');S[k].splice(+n,1);persist();rerender(k);return}
   if(d.pick){F.querySelector(`input[data-file="${d.pick}"]`).click();return}
   if(d.unatt){const [k,n]=d.unatt.split('.');const f=S[k][+n];S[k].splice(+n,1);if(f)att.del(f.id);persist();rerender(k);return}
-  if(t.type==='radio'&&t.dataset.was==='1'){delete t.dataset.was;t.checked=false;S[t.name]='';refresh();persist()}});
+  if(t.type==='radio'&&t.dataset.was==='1'){delete t.dataset.was;t.checked=false;setVal(t.name,'');const sb=F.querySelector(`[data-jsub="${t.name}"]`);if(sb)sb.hidden=true;refresh();persist()}});
 F.addEventListener('pointerdown',e=>{const l=e.target.closest('.seg label');if(!l)return;const r=l.querySelector('input');r.dataset.was=r.checked?'1':'0'});
 F.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.file){addFiles(t.dataset.file,[...t.files]);t.value=''}});
 F.addEventListener('dragover',e=>{const z=e.target.closest('[data-drop]');if(z){e.preventDefault();z.classList.add('over')}});
@@ -733,7 +767,7 @@ document.getElementById('exp').onclick=async()=>{
   const anexos={};for(const i of attachItems())for(const f of S[i.k]){const v=await att.get(f.id);if(v)anexos[f.id]=v}
   save(`Rascunho_Plano_${slug(secaoNome())||'secao'}_${slug(S.atividade)||'atividade'}.json`,JSON.stringify({tipo:'plano-seguranca-baleia',versao:2,dados:S,anexos}))};
 document.getElementById('imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;
-  try{const j=JSON.parse(await f.text());S=j.dados||j;if(S.secao&&!SECOES.includes(S.secao)){S.secaoOutra=S.secao;S.secao='Outra'}if(j.anexos)for(const [id,v] of Object.entries(j.anexos))if(v&&typeof v.data==='string'&&/^data:/.test(v.data))await att.put(id,v);
+  try{const j=JSON.parse(await f.text());S=j.dados||j;migraSaude(S);if(S.secao&&!SECOES.includes(S.secao)){S.secaoOutra=S.secao;S.secao='Outra'}if(j.anexos)for(const [id,v] of Object.entries(j.anexos))if(v&&typeof v.data==='string'&&/^data:/.test(v.data))await att.put(id,v);
     defaults();persist();build();toast('Rascunho aberto')}catch(err){toast('Arquivo inválido')}e.target.value=''};
 document.getElementById('clr').onclick=()=>showPanel('Limpar o formulário?','Todas as respostas e anexos serão apagados deste navegador. Locais salvos e diretoria não são afetados.',[],[['Cancelar','ghost'],['Limpar tudo','',()=>{
   for(const i of attachItems())for(const f of (S[i.k]||[]))att.del(f.id);S={};defaults();persist();build();window.scrollTo(0,0)}]]);
@@ -872,10 +906,10 @@ function makePdf(imgAtts,extraPages,allFiles){
     shown=txt(shown);doc.setFont('helvetica','bold');const full=shown;while(doc.getTextWidth(shown+'…')>W-lw&&shown.length>10)shown=shown.slice(0,-1);if(shown!==full)shown+='…';
     doc.setTextColor(...BLUE);doc.textWithLink(shown,M+lw,y+3.2,{url});const tw=doc.getTextWidth(shown);doc.setDrawColor(...BLUE);doc.setLineWidth(.15);doc.line(M+lw,y+3.8,M+lw+tw,y+3.8);
     doc.setTextColor(0);y+=LH}
-  function table(i){
-    const rows=S[i.k].filter(r=>r&&Object.values(r).some(v=>String(v||'').trim()));
+  function table(i,rowsIn){
+    const rows=(rowsIn||S[i.k]).filter(r=>r&&Object.values(r).some(v=>String(v||'').trim()));
     const AL=!!i.alert,AC=[200,30,60],BG=[253,236,240];
-    const n=i.cols.length,ws=i.cols.map((c,ci)=>ci===0?W*.3:W*.7/(n-1));
+    const n=i.cols.length,ws=i.ws?i.ws.map(f=>W*f):i.cols.map((c,ci)=>ci===0?W*.3:W*.7/(n-1));
     const pad=AL?2:0,X=M+pad,TW=W-2*pad,wsx=ws.map(w=>w*TW/W);
     ensure(24);y+=1.4;
     let segTop=y;
@@ -921,6 +955,11 @@ function makePdf(imgAtts,extraPages,allFiles){
       case 'choice':return ynRow(i.l,S[i.k],i.opts);
       case 'area':return area(i.l,S[i.k],i.min||3);
       case 'list':return table(i);
+      case 'jovens':{const sn=(r,q,v)=>r[q]==='Sim'?(v||'Sim'):r[q]==='Não'?'Não':'—';
+        const rows=S[i.k].filter(r=>r&&String(r.jovem||'').trim()).map(r=>{const al=[['aMed','Medicamento'],['aPic','Picada de inseto'],['aAlim','Alimentar'],['aOut','Outra']].filter(([q])=>r[q]==='Sim').map(([q,l])=>l+(r[q+'Qual']?': '+r[q+'Qual']:''));
+          const anyA=['aMed','aPic','aAlim','aOut'].some(q=>r[q]);
+          return {jovem:r.jovem,med:sn(r,'med',[r.remedio,r.dose,r.quem?'administra: '+r.quem:''].filter(Boolean).join(' · ')||'Sim'),alerg:al.length?al.join('; '):(anyA?'Não':'—'),cond:sn(r,'cond',r.condQual||'Sim'),cuid:r.cuidado||'—'}});
+        return table({l:i.l,alert:1,cols:[['jovem','Jovem'],['med','Medicação'],['alerg','Alergias'],['cond','Condição'],['cuid','Cuidados']],ws:[.2,.22,.22,.16,.2]},rows)}
       case 'places':return places(i);
       case 'attach':{const fs=S[i.k];y+=1.2;kv(i.l,fs.length?fs.map(f=>f.name).join(', ')+' (anexo ao final)':'não anexado');y+=1.2;line();return}
       case 'image':{if(!S.imagem)return;const iw=S.imagemW||4,ih=S.imagemH||3;let w=W,h=w*ih/iw;const mh=112;if(h>mh){h=mh;w=h*iw/ih}
@@ -1038,7 +1077,7 @@ async function loadPlans(){if(!KEY_SEC)return;plansState=plansState==='ok'?'ok':
   if(document.body.dataset.view!=='form')renderLista()}
 async function fetchPlan(id){const x=await rpc('apiGet','seguranca',id);if(!x||!x.s)throw {code:'not_found'};return objOr(await decWith(KEY_SEC,x.s))}
 function clearAttachments(){for(const i of attachItems())for(const f of (S[i.k]||[]))att.del(f.id)}
-function startPlan(data,keepId){S=data;S.secao=SEC;if(!keepId){delete S.planoId;delete S.atualizadoEm}defaults();persist();SAVED_SIG=keepId?sig():'';setView('form')}
+function startPlan(data,keepId){S=data;migraSaude(S);S.secao=SEC;if(!keepId){delete S.planoId;delete S.atualizadoEm}defaults();persist();SAVED_SIG=keepId?sig():'';setView('form')}
 listaEl.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.master){showPanel('Modo diretoria','Digite a palavra da diretoria. Fica ligado só neste navegador até fechar a aba.',[],[['Cancelar','ghost'],['Entrar','blue',async v=>{let ok=false;try{ok=await useMaster(v.code)}catch(err){}if(!ok){toast('Palavra da diretoria incorreta');return false}toast('Modo diretoria ligado ✓');renderPresets();renderDir();loadPlans();renderLista()}]],[{id:'code',l:'Palavra da diretoria',v:''}]);return}
   if(d.sairdir){MPROOF='';CAN_ADMIN=false;try{sessionStorage.removeItem('rn-seg-dir')}catch(err){}renderLista();return}
@@ -1046,7 +1085,7 @@ listaEl.addEventListener('click',async e=>{const b=e.target.closest('button');if
   if(d.cont){setView('form');return}
   if(d.novo){const go=()=>{clearAttachments();startPlan({},false)};if(hasContent()&&sig()!==SAVED_SIG)showPanel('Começar um plano novo?','O rascunho que está neste aparelho será apagado. Se quiser guardá-lo, abra e toque em Salvar plano antes.',[],[['Cancelar','ghost'],['Começar novo','',go]]);else go();return}
   if(d.open||d.copy){const id=d.open||d.copy;b.disabled=true;try{const p=await fetchPlan(id);
-      if(d.copy){for(const k of ['dataIni','dataFim','dataDoc','qJovens','qEscotistas','medicList','alimList','alergList','condList','fichasFaltam','previsao'])delete p[k];
+      if(d.copy){for(const k of ['dataIni','dataFim','dataDoc','qJovens','qEscotistas','saudeJov','jovSaude','medicList','alimList','alergList','condList','medic','alim','alerg','cond','fichasFaltam','previsao'])delete p[k];
         for(const i of attachItems())p[i.k]=[];clearAttachments();startPlan(p,false);toast('Modelo carregado: confira datas, participantes e saúde')}
       else{clearAttachments();startPlan(p,true)}}catch(err){toast(err&&err.code==='net'?'Sem conexão com o servidor':'Não foi possível abrir este plano')}b.disabled=false;return}
   if(d.del){const p=PLANS.find(x=>x.id===d.del);if(!p)return;showPanel(`Excluir “${p.atividade||'plano'}”?`,'Apaga este plano de segurança da seção para todos os chefes. Não dá para desfazer.',[],[['Cancelar','ghost'],['Excluir','',async()=>{
