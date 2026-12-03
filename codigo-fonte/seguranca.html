@@ -158,20 +158,9 @@ section.card{border-top:5px solid var(--c)}
 .alertbox{border:2px solid #C81E3C;background:light-dark(#fdecf0,#3a1520);border-radius:12px;padding:12px 14px}
 .alertbox .tag{display:inline-block;background:#C81E3C;color:#fff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;margin-bottom:6px;letter-spacing:.02em}
 .alertbox .lrow{background:var(--card)}
-.jlist{display:grid;gap:12px;margin-top:10px}
-.jcard{background:var(--card);border:1px solid light-dark(#f0bec8,#5a2533);border-radius:12px;padding:10px 12px}
-.jhead{display:flex;gap:8px;align-items:flex-end}.jhead label{font-size:13px;color:var(--mute);display:block;margin-bottom:4px}
-.jhead input{color:light-dark(#A3162F,#ff9fb1);font-weight:700}
-.jbody{margin-top:6px}.jq{border-top:1px dashed var(--line);padding:8px 0 4px}
-.jq .ynrow .lbl{font-size:15px}
-.jsubw{margin-top:6px;display:grid;gap:8px}.jrow{display:flex;gap:8px;align-items:flex-end}.jrow .jsub{flex:1;margin-top:0}
-.jbtn,.jcard .x{flex:none;min-height:44px;width:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--mute);font-size:22px;line-height:1;cursor:pointer}
-.jbtn[data-jmais]{border-color:#C81E3C;color:#C81E3C;font-weight:700}
-.jsub{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:6px}.jsub label{font-size:13px;color:var(--mute);display:block;margin-bottom:3px}
-.jsubw[hidden],.jsub[hidden],.jbody[hidden],.jhint[hidden]{display:none}
-.cadbar{font-size:14px;margin:6px 0 0;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
-.jhint{font-size:13px;color:var(--mute);margin:6px 0 0}
-.bad .jlist{outline:2px solid var(--red);outline-offset:4px;border-radius:12px}
+.aceite{display:flex;gap:12px;align-items:flex-start;background:var(--card);border-radius:10px;padding:12px;margin-top:8px;cursor:pointer;line-height:1.5}
+.aceite input{width:24px;height:24px;flex:none;margin-top:2px;accent-color:#C81E3C}
+.bad .aceite{outline:2px solid var(--red);outline-offset:2px}
 .alertbox .lrow input[data-k$=".jovem"]{color:light-dark(#A3162F,#ff9fb1);font-weight:600}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
@@ -249,13 +238,6 @@ const SEC=(()=>{let v='';try{v=new URLSearchParams(location.search).get('secao')
 const SECOES=['Ninhada 1','Ninhada 2','Alcateia Lobo Guará','Alcateia Sabiá','Alcateia Túnel do Morcego','Tropa Escoteira Hussardos','Tropa Escoteira Lis de Ouro','Tropa Escoteira Scorpions','Tropa Sênior Botocudos Pankas','Tropa Sênior Kakremaan','Clã Zulu Mac Smyth','Outra'];
 const FRET='Fretado (ônibus/van)',PUB='Transporte público',PART='Carros particulares';
 const JOV=['jovem','Jovem (nome e sobrenome)'];
-const JMAIS={med:'outro medicamento',aMed:'outro medicamento',aPic:'outro inseto',aAlim:'outro alimento',aOut:'outra alergia',cond:'outra condição'};
-const JQ=[['med','Usa medicação?',[['remedio','Medicamento'],['dose','Dose e horário'],['quem','Quem administra']]],
- ['aMed','Alergia a medicamento?',[['aMedQual','Qual medicamento']]],
- ['aPic','Alergia a picada de inseto?',[['aPicQual','Qual inseto e reação']]],
- ['aAlim','Alergia ou restrição alimentar?',[['aAlimQual','Qual alimento ou restrição']]],
- ['aOut','Outra alergia?',[['aOutQual','Qual']]],
- ['cond','Condição de saúde que exige cuidado? (asma, diabetes, epilepsia etc.)',[['condQual','Qual condição']]]];
 const COLORS={identificacao:'#3955A4',equipe:'#7B4FB8',saude:'#D6457A',local:'#2E8B57',riscos:'#E07B00',transporte:'#0F8A9D',comunicacao:'#5A6ACF',emergencia:'#C62828',assinaturas:'#4A5568'};
 const SCHEMA=[
  {id:'identificacao',t:'Identificação',items:[
@@ -270,9 +252,8 @@ const SCHEMA=[
   {pair:[{k:'emergNome',type:'text',l:'Contato de emergência do grupo',hint:'quem fica de plantão na cidade'},{k:'emergTel',type:'tel',l:'Telefone do contato de emergência'}]}]},
  {id:'saude',t:'Saúde',items:[
   {k:'fichas',type:'yn',l:'O chefe de seção possui todas as fichas médicas atualizadas dos jovens e dos escotistas?'},
+  {k:'fichasAceite',type:'aceite',req:1,when:['fichas','Sim'],l:'Declaração do chefe de seção sobre as fichas médicas'},
   {k:'fichasFaltam',type:'area',l:'Quais fichas estão faltando ou desatualizadas?',req:1,when:['fichas','Não'],min:2},
-  {k:'saudeJov',type:'yn',l:'Algum jovem usa medicação, tem alergia (remédio, picada de inseto, alimento) ou condição de saúde que exige cuidado?'},
-  {k:'jovSaude',type:'jovens',req:1,when:['saudeJov','Sim'],l:'Jovens com cuidados de saúde'},
   {k:'caixaPS',type:'yn',l:'Será utilizada uma caixa de Primeiros Socorros?'},
   {k:'caixaOk',type:'yn',l:'Ela está completa e com os itens dentro da validade e em condições de uso?',pre:'Se sim, ',when:['caixaPS','Sim']}]},
  {id:'local',t:'Local',items:[
@@ -353,21 +334,12 @@ let S={};
 try{S=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){S={}}
 delete S.aprov;delete S.ressalvas;
 migraSaude(S);
-function migraSaude(S){const old=['medicList','alimList','alergList','condList'];if(!old.some(k=>Array.isArray(S[k])&&S[k].length)&&!['medic','alim','alerg','cond'].some(k=>S[k]))return;
-  if(!Array.isArray(S.jovSaude)||!S.jovSaude.some(r=>r&&r.jovem)){const by=new Map(),get=n=>{const k=String(n||'').trim();if(!k)return null;const kk=k.toLowerCase();if(!by.has(kk))by.set(kk,{jovem:k});return by.get(kk)};
-    const cu=(r,c)=>{c=String(c||'').trim();if(c)r.cuidado=r.cuidado?r.cuidado+'; '+c:c};
-    for(const x of S.medicList||[]){const r=get(x&&x.jovem);if(!r)continue;r.med='Sim';r.remedio=x.remedio||'';r.dose=x.dose||'';r.quem=x.quem||''}
-    for(const x of S.alimList||[]){const r=get(x&&x.jovem);if(!r)continue;r.aAlim='Sim';r.aAlimQual=x.alergia||'';cu(r,x.cuidado)}
-    for(const x of S.alergList||[]){const r=get(x&&x.jovem);if(!r)continue;const t=String(x.alergia||'');const k=/picad|inset|abelha|vespa|formiga|mosquito|marimbondo/i.test(t)?'aPic':/medic|rem[eé]d|dipirona|penicil|amoxi|ibupro|antibi|paracet|aas|aspirin/i.test(t)?'aMed':'aOut';r[k]='Sim';r[k+'Qual']=t;cu(r,x.cuidado)}
-    for(const x of S.condList||[]){const r=get(x&&x.jovem);if(!r)continue;r.cond='Sim';r.condQual=x.condicao||'';cu(r,x.cuidado)}
-    S.jovSaude=[...by.values()];
-    const yn=['medic','alim','alerg','cond'].map(k=>S[k]);if(!S.saudeJov)S.saudeJov=S.jovSaude.length||yn.includes('Sim')?'Sim':(yn.length&&yn.every(v=>v==='Não')?'Não':'')}
-  for(const k of [...old,'medic','alim','alerg','cond'])delete S[k]}
+function migraSaude(S){for(const k of ['saudeJov','jovSaude','medicList','alimList','alergList','condList','medic','alim','alerg','cond'])delete S[k]}
 if(S.fretado==='Sim'&&!S.transpTipo)S.transpTipo=[FRET];
 if(S.secao&&!SECOES.includes(S.secao)){S.secaoOutra=S.secao;S.secao='Outra'}
 const secaoNome=()=>SEC;
 function defaults(){S.secao=SEC;for(const i of ALL)if(i.def&&S[i.k]==null)S[i.k]=i.def==='today'?today():i.def;
-  for(const i of ALL)if((i.type==='places'||i.type==='list'||i.type==='attach'||i.type==='jovens')&&!Array.isArray(S[i.k]))S[i.k]=[];
+  for(const i of ALL)if((i.type==='places'||i.type==='list'||i.type==='attach')&&!Array.isArray(S[i.k]))S[i.k]=[];
   if(!Array.isArray(S.transpTipo))S.transpTipo=[]}
 defaults();
 
@@ -438,7 +410,7 @@ function visible(i){
 const val=k=>{const p=k.split('.');let o=S;for(const x of p){if(o==null)return undefined;o=o[x]}return o};
 function filled(i){const v=S[i.k];
   if(i.type==='list')return Array.isArray(v)&&v.some(r=>r&&String(r[i.cols[0][0]]||'').trim());
-  if(i.type==='jovens')return Array.isArray(v)&&v.some(r=>r&&String(r.jovem||'').trim());
+  if(i.type==='aceite')return v===true;
   if(i.type==='attach'||i.type==='choice')return Array.isArray(v)&&v.length>0;
   return v!=null&&String(v).trim()!==''}
 function required(){const r=[];
@@ -467,17 +439,9 @@ function listHTML(i){
   return `<div class="list" style="--cols:${i.cols.length}">${rows.map((r,n)=>`<div class="lrow">${i.cols.map(([c,l],ci)=>`<div><label for="f-${i.k}.${n}.${c}">${esc(l)}${ci===0?' <em style="color:var(--red);font-style:normal">*</em>':''}</label><input type="text" id="f-${i.k}.${n}.${c}" data-k="${i.k}.${n}.${c}" value="${esc((r||{})[c])}"></div>`).join('')}<button type="button" class="x" data-rm="${i.k}.${n}" aria-label="Remover linha">×</button></div>`).join('')}
   <button type="button" class="btn ghost sm add" data-add="${i.k}">+ ${esc(i.add)}</button></div>`;
 }
-function cadBar(){if(cadState!=='ok')return '';const tem=new Set((S.jovSaude||[]).map(r=>nomeK(r&&r.jovem)));const falta=CAD.filter(r=>!tem.has(nomeK(r.jovem)));
-  return `<p class="cadbar">Cadastro da seção: ${CAD.length} ${CAD.length===1?'jovem':'jovens'}.${falta.length?` <button type="button" class="btn ghost sm" data-cadtraz="1">Trazer ${falta.length} do cadastro</button>`:''} <span class="hint">Ao salvar o plano, os jovens daqui entram no cadastro.</span></p>`}
-function jovHTML(i){
-  const rows=S[i.k].length?S[i.k]:[{}];
-  return `<div class="jlist">${rows.map((r,n)=>{r=r||{};const b=`${i.k}.${n}.`,tem=!!String(r.jovem||'').trim();
-    return `<div class="jcard" data-jcard="${n}"><div class="jhead"><div style="flex:1"><label for="f-${b}jovem">Jovem ${n+1} · nome e sobrenome <em style="color:var(--red);font-style:normal">*</em></label><input type="text" id="f-${b}jovem" data-k="${b}jovem" value="${esc(r.jovem)}" placeholder="Ex.: Felipe Souza" autocomplete="off"></div><button type="button" class="x" data-rm="${i.k}.${n}" aria-label="Remover jovem">×</button></div>
-    <div class="jbody"${tem?'':' hidden'}>${JQ.map(([q,l,fs])=>`<div class="jq"><div class="ynrow"><span class="lbl">${esc(l)}</span>${seg(b+q,SN)}</div><div class="jsubw" data-jsub="${b+q}"${r[q]==='Sim'?'':' hidden'}><div class="jrow"><div class="jsub">${fs.map(([c,cl])=>`<div><label for="f-${b+c}">${esc(cl)}</label><input type="text" id="f-${b+c}" data-k="${b+c}" value="${esc(r[c])}"></div>`).join('')}</div><button type="button" class="jbtn" data-jmais="${n}.${q}" aria-label="Adicionar ${JMAIS[q]}" title="Adicionar ${JMAIS[q]}">+</button></div>${(Array.isArray(r[q+'Mais'])?r[q+'Mais']:[]).map((x,m)=>`<div class="jrow"><div class="jsub">${fs.map(([c,cl])=>{const kk=`${b}${q}Mais.${m}.${c}`;return `<div><label for="f-${kk}">${esc(cl)} ${m+2}</label><input type="text" id="f-${kk}" data-k="${kk}" value="${esc((x||{})[c])}"></div>`}).join('')}</div><button type="button" class="jbtn" data-jmenos="${n}.${q}.${m}" aria-label="Remover" title="Remover">×</button></div>`).join('')}</div></div>`).join('')}
-    <div class="jq"><label class="lbl" for="f-${b}cuidado">Cuidados e o que fazer em caso de reação ou crise</label><textarea id="f-${b}cuidado" data-k="${b}cuidado" rows="2">${esc(r.cuidado)}</textarea></div></div>
-    <p class="jhint"${tem?' hidden':''}>Escreva o nome para abrir as perguntas deste jovem.</p></div>`}).join('')}
-  <button type="button" class="btn ghost sm add" data-jadd="${i.k}">+ Adicionar outro jovem</button></div>`;
-}
+const DECL_FICHAS='declaro que revisei pessoalmente as fichas médicas de todos os jovens e escotistas que participarão desta atividade, que estão atualizadas e assinadas pelos responsáveis, que levarei as fichas comigo durante toda a atividade e que repassei à equipe de adultos as informações de saúde necessárias (medicações e horários, alergias, restrições alimentares e cuidados especiais).';
+function aceiteHTML(i){const nome=String(S.chefe||'').trim();
+  return `<label class="aceite"><input type="checkbox" data-aceite="${i.k}" ${S[i.k]===true?'checked':''}><span>Eu, <b data-chefenome>${nome?esc(nome):'(preencha o Chefe de Seção na Identificação)'}</b>, chefe de seção, ${DECL_FICHAS}</span></label>`}
 function attachHTML(i){
   const files=S[i.k];
   return `<div class="att" data-drop="${i.k}"><div class="row"><button type="button" class="btn blue sm" data-pick="${i.k}">${files.length?'Adicionar outro arquivo':'Enviar arquivo'}</button><p>Foto ou PDF · arraste aqui</p></div>
@@ -501,7 +465,7 @@ function item(i){
     return `<div class="q${sub}"${vis} data-f="${i.k}"><div class="ynrow"><span class="lbl">${esc(i.l)}</span>${seg(i.k,i.opts||SN)}</div>${m}</div>`}
   if(i.type==='choice')return `<div class="q"${vis} data-f="${i.k}"><span class="lbl">${esc(i.l)}${i.req?' <em>*</em>':''} <span class="hint">· ${esc(i.hint)}</span></span><div class="choice">${i.opts.map(o=>`<label><input type="checkbox" name="${i.k}" value="${esc(o)}" ${S[i.k].includes(o)?'checked':''}>${esc(o)}</label>`).join('')}</div></div>`;
   if(i.type==='list')return `<div class="q${sub}"${vis} data-f="${i.k}"><div class="${i.alert?'alertbox':''}">${i.alert?'<span class="tag">Informação importante</span>':''}<span class="lbl">${esc(i.l)}${i.req?' <em>*</em>':''}</span>${listHTML(i)}</div></div>`;
-  if(i.type==='jovens')return `<div class="q${sub}"${vis} data-f="${i.k}"><div class="alertbox"><span class="tag">Informação importante</span><span class="lbl">${esc(i.l)} <em>*</em> <span class="hint">· um cartão por jovem, com tudo junto</span></span>${cadBar()}${jovHTML(i)}</div></div>`;
+  if(i.type==='aceite')return `<div class="q${sub}"${vis} data-f="${i.k}"><div class="alertbox"><span class="tag">Aceite obrigatório</span><span class="lbl">${esc(i.l)} <em>*</em></span>${aceiteHTML(i)}</div></div>`;
   if(i.type==='attach')return `<div class="q${sub}"${vis} data-f="${i.k}"><span class="lbl">${esc(i.l)}${i.req?' <em>*</em>':''}${i.hint?` <span class="hint">· ${esc(i.hint)}</span>`:''}</span>${attachHTML(i)}</div>`;
   if(i.type==='places'){let h='';
     for(let n=0;n<i.n;n++){const p=S[i.k][n]||{};const b=`${i.k}.${n}.`;const r=n===0?' <em>*</em>':'';
@@ -579,10 +543,11 @@ function mapInfo(){
 let saveT;function persist(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Rascunho muito grande para salvar no navegador')}},300)}
 function setVal(k,v){const p=k.split('.');let o=S;for(let n=0;n<p.length-1;n++){if(o[p[n]]==null)o[p[n]]=/^\d+$/.test(p[n+1])?[]:{};o=o[p[n]]}o[p.at(-1)]=v}
 F.addEventListener('input',e=>{const t=e.target;
-  if(t.type==='radio'){setVal(t.name,t.value);if(t.name.split('.').length===3){const sb=F.querySelector(`[data-jsub="${t.name}"]`);if(sb)sb.hidden=t.value!=='Sim'}}
+  if(t.type==='radio')setVal(t.name,t.value);
+  else if(t.dataset.aceite){S[t.dataset.aceite]=t.checked;S.fichasAceiteEm=t.checked?new Date().toISOString():''}
   else if(t.type==='checkbox'){S[t.name]=[...F.querySelectorAll(`input[name="${t.name}"]:checked`)].map(x=>x.value)}
   else if(t.dataset.k){setVal(t.dataset.k,t.value);const pk=t.dataset.k.split('.');
-    if(pk.length===3&&pk[2]==='jovem'){const c=t.closest('.jcard');if(c){const on=!!t.value.trim();c.querySelector('.jbody').hidden=!on;c.querySelector('.jhint').hidden=on}}
+    if(t.dataset.k==='chefe')F.querySelectorAll('[data-chefenome]').forEach(b=>b.textContent=t.value.trim()||'(preencha o Chefe de Seção na Identificação)');
     const isPlace=pk.length===3&&(pk[0]==='postos'||pk[0]==='hospitais');
     if(isPlace&&pk[2]==='dist'){S[pk[0]][pk[1]].auto=0;const a=document.getElementById(`auto-${pk[0]}-${pk[1]}`);if(a)a.textContent=''}
     if(isPlace&&pk[2]==='maps'){const p=parseMaps(t.value),slot=S[pk[0]][pk[1]];
@@ -600,15 +565,10 @@ F.addEventListener('click',e=>{const t=e.target.closest('button,input')||e.targe
   if(d.next){goSection(d.next);return}
   if(d.clr){const [k,n]=d.clr.split('.');S[k][n]={};setPlaceDom(k,+n);persist();refresh();return}
   if(d.add){const i=ITEMS[d.add];if(!S[i.k].length)S[i.k].push({});S[i.k].push({});persist();rerender(i.k);const n=S[i.k].length-1;document.getElementById(`f-${i.k}.${n}.${i.cols[0][0]}`)?.focus();return}
-  if(d.cadtraz){const tem=new Set(S.jovSaude.filter(r=>r&&nomeK(r.jovem)).map(r=>nomeK(r.jovem)));S.jovSaude=S.jovSaude.filter(r=>r&&nomeK(r.jovem));for(const r of CAD)if(!tem.has(nomeK(r.jovem)))S.jovSaude.push(clone(r));persist();rerender('jovSaude');refresh();return}
-  if(d.jmais||d.jmenos){const [n,q,m]=(d.jmais||d.jmenos).split('.');const r=S.jovSaude[+n];const L=Array.isArray(r[q+'Mais'])?r[q+'Mais']:(r[q+'Mais']=[]);
-    if(d.jmais)L.push({});else L.splice(+m,1);persist();rerender('jovSaude');
-    if(d.jmais){const f=JQ.find(x=>x[0]===q)[2][0][0];document.getElementById(`f-jovSaude.${n}.${q}Mais.${L.length-1}.${f}`)?.focus()}return}
-  if(d.jadd){const k=d.jadd;if(!S[k].length)S[k].push({});S[k].push({});persist();rerender(k);document.getElementById(`f-${k}.${S[k].length-1}.jovem`)?.focus();return}
   if(d.rm){const [k,n]=d.rm.split('.');S[k].splice(+n,1);persist();rerender(k);return}
   if(d.pick){F.querySelector(`input[data-file="${d.pick}"]`).click();return}
   if(d.unatt){const [k,n]=d.unatt.split('.');const f=S[k][+n];S[k].splice(+n,1);if(f)att.del(f.id);persist();rerender(k);return}
-  if(t.type==='radio'&&t.dataset.was==='1'){delete t.dataset.was;t.checked=false;setVal(t.name,'');const sb=F.querySelector(`[data-jsub="${t.name}"]`);if(sb)sb.hidden=true;refresh();persist()}});
+  if(t.type==='radio'&&t.dataset.was==='1'){delete t.dataset.was;t.checked=false;setVal(t.name,'');refresh();persist()}});
 F.addEventListener('pointerdown',e=>{const l=e.target.closest('.seg label');if(!l)return;const r=l.querySelector('input');r.dataset.was=r.checked?'1':'0'});
 F.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.file){addFiles(t.dataset.file,[...t.files]);t.value=''}});
 F.addEventListener('dragover',e=>{const z=e.target.closest('[data-drop]');if(z){e.preventDefault();z.classList.add('over')}});
@@ -917,8 +877,8 @@ function makePdf(imgAtts,extraPages,allFiles){
     shown=txt(shown);doc.setFont('helvetica','bold');const full=shown;while(doc.getTextWidth(shown+'…')>W-lw&&shown.length>10)shown=shown.slice(0,-1);if(shown!==full)shown+='…';
     doc.setTextColor(...BLUE);doc.textWithLink(shown,M+lw,y+3.2,{url});const tw=doc.getTextWidth(shown);doc.setDrawColor(...BLUE);doc.setLineWidth(.15);doc.line(M+lw,y+3.8,M+lw+tw,y+3.8);
     doc.setTextColor(0);y+=LH}
-  function table(i,rowsIn){
-    const rows=(rowsIn||S[i.k]).filter(r=>r&&Object.values(r).some(v=>String(v||'').trim()));
+  function table(i){
+    const rows=S[i.k].filter(r=>r&&Object.values(r).some(v=>String(v||'').trim()));
     const AL=!!i.alert,AC=[200,30,60],BG=[253,236,240];
     const n=i.cols.length,ws=i.ws?i.ws.map(f=>W*f):i.cols.map((c,ci)=>ci===0?W*.3:W*.7/(n-1));
     const pad=AL?2:0,X=M+pad,TW=W-2*pad,wsx=ws.map(w=>w*TW/W);
@@ -966,13 +926,13 @@ function makePdf(imgAtts,extraPages,allFiles){
       case 'choice':return ynRow(i.l,S[i.k],i.opts);
       case 'area':return area(i.l,S[i.k],i.min||3);
       case 'list':return table(i);
-      case 'jovens':{const sn=(r,q,v)=>r[q]==='Sim'?(v||'Sim'):r[q]==='Não'?'Não':'—';
-        const mais=(r,q,f)=>[f(r),...(Array.isArray(r[q+'Mais'])?r[q+'Mais']:[]).map(f)].filter(Boolean);
-        const rows=S[i.k].filter(r=>r&&String(r.jovem||'').trim()).map(r=>{const al=[['aMed','Medicamento'],['aPic','Picada de inseto'],['aAlim','Alimentar'],['aOut','Outra']].filter(([q])=>r[q]==='Sim').map(([q,l])=>{const qs=mais(r,q,x=>String(x[q+'Qual']||'').trim());return l+(qs.length?': '+qs.join(', '):'')});
-          const meds=mais(r,'med',x=>[x.remedio,x.dose,x.quem?'administra: '+x.quem:''].filter(Boolean).join(' · ')),conds=mais(r,'cond',x=>String(x.condQual||'').trim());
-          const anyA=['aMed','aPic','aAlim','aOut'].some(q=>r[q]);
-          return {jovem:r.jovem,med:sn(r,'med',meds.join('\n')||'Sim'),alerg:al.length?al.join('; '):(anyA?'Não':'—'),cond:sn(r,'cond',conds.join(', ')||'Sim'),cuid:r.cuidado||'—'}});
-        return table({l:i.l,alert:1,cols:[['jovem','Jovem'],['med','Medicação'],['alerg','Alergias'],['cond','Condição'],['cuid','Cuidados']],ws:[.2,.22,.22,.16,.2]},rows)}
+      case 'aceite':{const ok=S[i.k]===true,nome=String(S.chefe||'').trim()||'________________________';
+        const t=doc.splitTextToSize(txt(`Eu, ${nome}, chefe de seção, ${DECL_FICHAS}`),W-12);const h=t.length*LH+(S.fichasAceiteEm?LH:0)+6;
+        y+=1.4;ensure(h+3);doc.setFillColor(253,236,240);doc.setDrawColor(200,30,60);doc.setLineWidth(.5);doc.rect(M,y,W,h,'FD');
+        doc.setLineWidth(.4);doc.rect(M+2.5,y+2.6,4,4);if(ok){doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(200,30,60);doc.text('X',M+3.45,y+5.95);doc.setTextColor(0)}
+        doc.setFont('helvetica','normal');doc.setFontSize(FS);t.forEach((l,n)=>doc.text(l,M+9,y+5.6+n*LH));
+        if(S.fichasAceiteEm&&ok){doc.setFontSize(7.8);doc.setTextColor(90);doc.text(txt('Aceite marcado no app em '+new Date(S.fichasAceiteEm).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})),M+9,y+5.6+t.length*LH);doc.setTextColor(0)}
+        y+=h+3;line();return}
       case 'places':return places(i);
       case 'attach':{const fs=S[i.k];y+=1.2;kv(i.l,fs.length?fs.map(f=>f.name).join(', ')+' (anexo ao final)':'não anexado');y+=1.2;line();return}
       case 'image':{if(!S.imagem)return;const iw=S.imagemW||4,ih=S.imagemH||3;let w=W,h=w*ih/iw;const mh=112;if(h>mh){h=mh;w=h*iw/ih}
@@ -1079,13 +1039,11 @@ function renderLista(){
   else if(plansState==='ok'&&!PLANS.length)h+=`<p class="note">Nenhum plano salvo ainda. Toque em <b>+ Novo plano de segurança</b>, preencha e toque em <b>Salvar plano</b>.</p>`;
   else h+=PLANS.map(p=>`<div class="pi"><div><b>${esc(p.atividade||'Sem nome')}</b><small>${esc(dLong(p.dataIni))}${p.dataFim&&p.dataFim!==p.dataIni?' a '+esc(dLong(p.dataFim)):''}${p.local?' · '+esc(p.local):''}</small><small>${p.elaborador?'Elaborado por '+esc(p.elaborador)+' · ':''}${p.atualizadoEm?'salvo em '+esc(new Date(p.atualizadoEm).toLocaleDateString('pt-BR')):''}</small></div>
     <div class="tools"><button type="button" class="btn sm" style="background:${col}" data-open="${esc(p.id)}">Abrir</button><button type="button" class="btn ghost sm" data-copy="${esc(p.id)}">Usar como modelo</button><button type="button" class="btn ghost sm del" data-del="${esc(p.id)}">Excluir</button></div></div>`).join('');
-  h+=`</section><section class="card plist"><h3>Cadastro de saúde dos jovens<small>${cadState==='ok'?CAD.length+(CAD.length===1?' jovem':' jovens'):cadState==='err'?'sem conexão':'carregando…'}</small></h3>
-    <p class="note">Os jovens daqui já entram preenchidos na parte de Saúde de todo plano novo; no plano, tire (×) quem não vai. Ao salvar um plano, os jovens dele entram ou são atualizados aqui.</p>
-    ${CAD.map((r,n)=>`<div class="pi"><div><b>${esc(r.jovem)}</b><small>${esc(resumoJov(r))}</small></div><div class="tools"><button type="button" class="btn ghost sm del" data-caddel="${n}">Apagar do cadastro</button></div></div>`).join('')}`;
+  h+=``;
   h+=`</section><p class="note dirline">${CAN_ADMIN?'Modo diretoria ligado neste aparelho: pode salvar locais, alimentar a base de delegacias e hospitais e alterar a diretoria. <button type="button" class="btn ghost sm" data-sairdir="1">Sair do modo diretoria</button>':'<button type="button" class="btn ghost sm" data-master="1">Modo diretoria</button>'}</p>`;
   listaEl.innerHTML=h+CREDITO;
 }
-async function loadPlans(){if(!KEY_SEC)return;if(cadState!=='ok')loadCad();plansState=plansState==='ok'?'ok':'loading';renderLista();
+async function loadPlans(){if(!KEY_SEC)return;plansState=plansState==='ok'?'ok':'loading';renderLista();
   try{const l=await rpc('apiList','seguranca');const out=[];
     for(const x of (l||[])){if(x.secao!==SEC||!x.r)continue;try{out.push({id:String(x.id),...objOr(await decWith(KEY_SEC,x.r))})}catch(e){}}
     PLANS=out.sort((a,b)=>String(b.dataIni||'').localeCompare(String(a.dataIni||'')));plansState='ok'}
@@ -1098,31 +1056,15 @@ listaEl.addEventListener('click',async e=>{const b=e.target.closest('button');if
   if(d.master){showPanel('Modo diretoria','Digite a palavra da diretoria. Fica ligado só neste navegador até fechar a aba.',[],[['Cancelar','ghost'],['Entrar','blue',async v=>{let ok=false;try{ok=await useMaster(v.code)}catch(err){}if(!ok){toast('Palavra da diretoria incorreta');return false}toast('Modo diretoria ligado ✓');renderPresets();renderDir();loadPlans();renderLista()}]],[{id:'code',l:'Palavra da diretoria',v:''}]);return}
   if(d.sairdir){MPROOF='';CAN_ADMIN=false;try{sessionStorage.removeItem('rn-seg-dir')}catch(err){}renderLista();return}
   if(d.reload){loadPlans();return}
-  if(d.caddel!=null&&d.caddel!==''){const r=CAD[+d.caddel];if(!r)return;showPanel(`Apagar ${r.jovem} do cadastro?`,'Sai do cadastro de saúde da seção e deixa de entrar nos planos novos. Planos já salvos continuam iguais.',[],[['Cancelar','ghost'],['Apagar','',async()=>{
-      try{await saveCad(CAD.filter((x,i)=>i!==+d.caddel));renderLista();toast('Jovem apagado do cadastro')}catch(err){toast('Não foi possível apagar');return false}}]]);return}
   if(d.cont){setView('form');return}
-  if(d.novo){const go=()=>{clearAttachments();startPlan(comCadastro({}),false);if(CAD.length)toast(`${CAD.length} jovem(ns) do cadastro já preenchido(s) na Saúde`)};if(hasContent()&&sig()!==SAVED_SIG)showPanel('Começar um plano novo?','O rascunho que está neste aparelho será apagado. Se quiser guardá-lo, abra e toque em Salvar plano antes.',[],[['Cancelar','ghost'],['Começar novo','',go]]);else go();return}
+  if(d.novo){const go=()=>{clearAttachments();startPlan({},false)};if(hasContent()&&sig()!==SAVED_SIG)showPanel('Começar um plano novo?','O rascunho que está neste aparelho será apagado. Se quiser guardá-lo, abra e toque em Salvar plano antes.',[],[['Cancelar','ghost'],['Começar novo','',go]]);else go();return}
   if(d.open||d.copy){const id=d.open||d.copy;b.disabled=true;try{const p=await fetchPlan(id);
-      if(d.copy){for(const k of ['dataIni','dataFim','dataDoc','qJovens','qEscotistas','saudeJov','jovSaude','medicList','alimList','alergList','condList','medic','alim','alerg','cond','fichasFaltam','previsao'])delete p[k];
-        for(const i of attachItems())p[i.k]=[];clearAttachments();startPlan(comCadastro(p),false);toast('Modelo carregado: confira datas, participantes e saúde')}
+      if(d.copy){for(const k of ['dataIni','dataFim','dataDoc','qJovens','qEscotistas','fichas','fichasAceite','fichasAceiteEm','saudeJov','jovSaude','medicList','alimList','alergList','condList','medic','alim','alerg','cond','fichasFaltam','previsao'])delete p[k];
+        for(const i of attachItems())p[i.k]=[];clearAttachments();startPlan(p,false);toast('Modelo carregado: confira datas, participantes e saúde')}
       else{clearAttachments();startPlan(p,true)}}catch(err){toast(err&&err.code==='net'?'Sem conexão com o servidor':'Não foi possível abrir este plano')}b.disabled=false;return}
   if(d.del){const p=PLANS.find(x=>x.id===d.del);if(!p)return;showPanel(`Excluir “${p.atividade||'plano'}”?`,'Apaga este plano de segurança da seção para todos os chefes. Não dá para desfazer.',[],[['Cancelar','ghost'],['Excluir','',async()=>{
       try{await rpc('apiDelete','seguranca',p.id,PROOF_SEC);PLANS=PLANS.filter(x=>x.id!==p.id);if(S.planoId===p.id){delete S.planoId;persist()}renderLista();toast('Plano excluído')}catch(err){toast('Não foi possível excluir');return false}}]]);return}
 });
-/* ---------- Cadastro de saúde da seção (pré-cadastro dos jovens) ---------- */
-let CAD=[],cadState='';const CAD_ID=()=>('cadastro_'+slug(SEC).toLowerCase()).slice(0,120);
-const nomeK=n=>String(n||'').trim().toLowerCase().replace(/\s+/g,' ');
-const clone=o=>JSON.parse(JSON.stringify(o));
-function resumoJov(r){const t=[];if(r.med==='Sim')t.push('medicação');if(r.aMed==='Sim')t.push('alergia a medicamento');if(r.aPic==='Sim')t.push('picada de inseto');if(r.aAlim==='Sim')t.push('alergia alimentar');if(r.aOut==='Sim')t.push('outra alergia');if(r.cond==='Sim')t.push('condição de saúde');return t.join(' · ')||'sem itens marcados'}
-async function loadCad(){if(!KEY_SEC)return;cadState='loading';
-  try{const x=await rpc('apiGet','seguranca',CAD_ID());CAD=x&&x.s?(objOr(await decWith(KEY_SEC,x.s)).jovens||[]):[];cadState='ok'}catch(e){cadState='err'}
-  if(document.body.dataset.view!=='form')renderLista();else rerender('jovSaude')}
-async function saveCad(list){await rpc('apiSet','seguranca',CAD_ID(),JSON.stringify({secao:SEC,s:await encSec({jovens:list})}),PROOF_SEC);CAD=list}
-async function cadUpsert(rows){if(cadState!=='ok')return 0;const list=clone(CAD);let mud=0;
-  for(const r of rows||[]){if(!r||!nomeK(r.jovem))continue;const c=clone(r),i=list.findIndex(x=>nomeK(x.jovem)===nomeK(r.jovem));
-    if(i<0){list.push(c);mud++}else if(JSON.stringify(list[i])!==JSON.stringify(c)){list[i]=c;mud++}}
-  if(mud){list.sort((a,b)=>String(a.jovem).localeCompare(String(b.jovem),'pt-BR'));await saveCad(list)}return mud}
-function comCadastro(p){if(CAD.length){p.saudeJov='Sim';p.jovSaude=clone(CAD)}return p}
 let SAVING=false;
 async function savePlan(quiet){
   if(SAVING)return false;if(!KEY_SEC){toast('Seção bloqueada neste aparelho');return false}
@@ -1132,8 +1074,7 @@ async function savePlan(quiet){
     const resumo={atividade:S.atividade||'',dataIni:S.dataIni||'',dataFim:S.dataFim||'',local:S.local||'',elaborador:S.elaborador||'',atualizadoEm:S.atualizadoEm};
     await rpc('apiSet','seguranca',id,JSON.stringify({secao:SEC,r:await encSec(resumo),s:await encSec(S)}),PROOF_SEC);
     persist();SAVED_SIG=sig();PLANS=PLANS.filter(x=>x.id!==id).concat([{id,...resumo}]).sort((a,b)=>String(b.dataIni||'').localeCompare(String(a.dataIni||'')));
-    let nc=0;if(S.saudeJov==='Sim')try{nc=await cadUpsert(S.jovSaude)}catch(e){}
-    if(!quiet)toast(nc?'Plano salvo ✓ · cadastro de saúde atualizado':'Plano salvo na seção ✓');return true}
+    if(!quiet)toast('Plano salvo na seção ✓');return true}
   catch(e){if(!quiet)toast(e&&e.code==='permission_denied'?'A palavra-código da seção não confere':'Não foi possível salvar. Confira a internet; o rascunho continua neste aparelho.');return false}
   finally{SAVING=false;if(btn){btn.disabled=false;btn.textContent='Salvar plano'}}}
 document.getElementById('save-plan').onclick=()=>savePlan(false);
