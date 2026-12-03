@@ -164,8 +164,11 @@ section.card{border-top:5px solid var(--c)}
 .jhead input{color:light-dark(#A3162F,#ff9fb1);font-weight:700}
 .jbody{margin-top:6px}.jq{border-top:1px dashed var(--line);padding:8px 0 4px}
 .jq .ynrow .lbl{font-size:15px}
+.jsubw{margin-top:6px;display:grid;gap:8px}.jrow{display:flex;gap:8px;align-items:flex-end}.jrow .jsub{flex:1;margin-top:0}
+.jbtn,.jcard .x{flex:none;min-height:44px;width:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--mute);font-size:22px;line-height:1;cursor:pointer}
+.jbtn[data-jmais]{border-color:#C81E3C;color:#C81E3C;font-weight:700}
 .jsub{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:6px}.jsub label{font-size:13px;color:var(--mute);display:block;margin-bottom:3px}
-.jsub[hidden],.jbody[hidden],.jhint[hidden]{display:none}
+.jsubw[hidden],.jsub[hidden],.jbody[hidden],.jhint[hidden]{display:none}
 .jhint{font-size:13px;color:var(--mute);margin:6px 0 0}
 .bad .jlist{outline:2px solid var(--red);outline-offset:4px;border-radius:12px}
 .alertbox .lrow input[data-k$=".jovem"]{color:light-dark(#A3162F,#ff9fb1);font-weight:600}
@@ -477,7 +480,10 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       r = r || {};
       const b = `${i.k}.${n}.`, tem = !!String(r.jovem || "").trim();
       return `<div class="jcard" data-jcard="${n}"><div class="jhead"><div style="flex:1"><label for="f-${b}jovem">Jovem ${n + 1} \xB7 nome e sobrenome <em style="color:var(--red);font-style:normal">*</em></label><input type="text" id="f-${b}jovem" data-k="${b}jovem" value="${esc(r.jovem)}" placeholder="Ex.: Felipe Souza" autocomplete="off"></div><button type="button" class="x" data-rm="${i.k}.${n}" aria-label="Remover jovem">\xD7</button></div>
-    <div class="jbody"${tem ? "" : " hidden"}>${JQ.map(([q, l, fs]) => `<div class="jq"><div class="ynrow"><span class="lbl">${esc(l)}</span>${seg2(b + q, SN)}</div><div class="jsub" data-jsub="${b + q}"${r[q] === "Sim" ? "" : " hidden"}>${fs.map(([c, cl]) => `<div><label for="f-${b + c}">${esc(cl)}</label><input type="text" id="f-${b + c}" data-k="${b + c}" value="${esc(r[c])}"></div>`).join("")}</div></div>`).join("")}
+    <div class="jbody"${tem ? "" : " hidden"}>${JQ.map(([q, l, fs]) => `<div class="jq"><div class="ynrow"><span class="lbl">${esc(l)}</span>${seg2(b + q, SN)}</div><div class="jsubw" data-jsub="${b + q}"${r[q] === "Sim" ? "" : " hidden"}><div class="jrow"><div class="jsub">${fs.map(([c, cl]) => `<div><label for="f-${b + c}">${esc(cl)}</label><input type="text" id="f-${b + c}" data-k="${b + c}" value="${esc(r[c])}"></div>`).join("")}</div><button type="button" class="jbtn" data-jmais="${n}.${q}" aria-label="Adicionar ${JMAIS[q]}" title="Adicionar ${JMAIS[q]}">+</button></div>${(Array.isArray(r[q + "Mais"]) ? r[q + "Mais"] : []).map((x, m) => `<div class="jrow"><div class="jsub">${fs.map(([c, cl]) => {
+        const kk = `${b}${q}Mais.${m}.${c}`;
+        return `<div><label for="f-${kk}">${esc(cl)} ${m + 2}</label><input type="text" id="f-${kk}" data-k="${kk}" value="${esc((x || {})[c])}"></div>`;
+      }).join("")}</div><button type="button" class="jbtn" data-jmenos="${n}.${q}.${m}" aria-label="Remover" title="Remover">\xD7</button></div>`).join("")}</div></div>`).join("")}
     <div class="jq"><label class="lbl" for="f-${b}cuidado">Cuidados e o que fazer em caso de rea\xE7\xE3o ou crise</label><textarea id="f-${b}cuidado" data-k="${b}cuidado" rows="2">${esc(r.cuidado)}</textarea></div></div>
     <p class="jhint"${tem ? " hidden" : ""}>Escreva o nome para abrir as perguntas deste jovem.</p></div>`;
     }).join("")}
@@ -659,11 +665,12 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     }, 300);
   }, setVal2 = function(k, v) {
     const p = k.split(".");
-    if (p.length === 3) {
-      S[p[0]] = S[p[0]] || [];
-      S[p[0]][p[1]] = S[p[0]][p[1]] || {};
-      S[p[0]][p[1]][p[2]] = v;
-    } else S[k] = v;
+    let o = S;
+    for (let n = 0; n < p.length - 1; n++) {
+      if (o[p[n]] == null) o[p[n]] = /^\d+$/.test(p[n + 1]) ? [] : {};
+      o = o[p[n]];
+    }
+    o[p.at(-1)] = v;
   }, wireImage2 = function() {
     const drop = document.getElementById("drop"), file = document.getElementById("img-file");
     if (!drop) return;
@@ -1355,10 +1362,15 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
           return table(i);
         case "jovens": {
           const sn = (r, q, v) => r[q] === "Sim" ? v || "Sim" : r[q] === "N\xE3o" ? "N\xE3o" : "\u2014";
+          const mais = (r, q, f) => [f(r), ...(Array.isArray(r[q + "Mais"]) ? r[q + "Mais"] : []).map(f)].filter(Boolean);
           const rows = S[i.k].filter((r) => r && String(r.jovem || "").trim()).map((r) => {
-            const al = [["aMed", "Medicamento"], ["aPic", "Picada de inseto"], ["aAlim", "Alimentar"], ["aOut", "Outra"]].filter(([q]) => r[q] === "Sim").map(([q, l]) => l + (r[q + "Qual"] ? ": " + r[q + "Qual"] : ""));
+            const al = [["aMed", "Medicamento"], ["aPic", "Picada de inseto"], ["aAlim", "Alimentar"], ["aOut", "Outra"]].filter(([q]) => r[q] === "Sim").map(([q, l]) => {
+              const qs = mais(r, q, (x) => String(x[q + "Qual"] || "").trim());
+              return l + (qs.length ? ": " + qs.join(", ") : "");
+            });
+            const meds = mais(r, "med", (x) => [x.remedio, x.dose, x.quem ? "administra: " + x.quem : ""].filter(Boolean).join(" \xB7 ")), conds = mais(r, "cond", (x) => String(x.condQual || "").trim());
             const anyA = ["aMed", "aPic", "aAlim", "aOut"].some((q) => r[q]);
-            return { jovem: r.jovem, med: sn(r, "med", [r.remedio, r.dose, r.quem ? "administra: " + r.quem : ""].filter(Boolean).join(" \xB7 ") || "Sim"), alerg: al.length ? al.join("; ") : anyA ? "N\xE3o" : "\u2014", cond: sn(r, "cond", r.condQual || "Sim"), cuid: r.cuidado || "\u2014" };
+            return { jovem: r.jovem, med: sn(r, "med", meds.join("\n") || "Sim"), alerg: al.length ? al.join("; ") : anyA ? "N\xE3o" : "\u2014", cond: sn(r, "cond", conds.join(", ") || "Sim"), cuid: r.cuidado || "\u2014" };
           });
           return table({ l: i.l, alert: 1, cols: [["jovem", "Jovem"], ["med", "Medica\xE7\xE3o"], ["alerg", "Alergias"], ["cond", "Condi\xE7\xE3o"], ["cuid", "Cuidados"]], ws: [0.2, 0.22, 0.22, 0.16, 0.2] }, rows);
         }
@@ -1604,6 +1616,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   const SECOES = ["Ninhada 1", "Ninhada 2", "Alcateia Lobo Guar\xE1", "Alcateia Sabi\xE1", "Alcateia T\xFAnel do Morcego", "Tropa Escoteira Hussardos", "Tropa Escoteira Lis de Ouro", "Tropa Escoteira Scorpions", "Tropa S\xEAnior Botocudos Pankas", "Tropa S\xEAnior Kakremaan", "Cl\xE3 Zulu Mac Smyth", "Outra"];
   const FRET = "Fretado (\xF4nibus/van)", PUB = "Transporte p\xFAblico", PART = "Carros particulares";
   const JOV = ["jovem", "Jovem (nome e sobrenome)"];
+  const JMAIS = { med: "outro medicamento", aMed: "outro medicamento", aPic: "outro inseto", aAlim: "outro alimento", aOut: "outra alergia", cond: "outra condi\xE7\xE3o" };
   const JQ = [
     ["med", "Usa medica\xE7\xE3o?", [["remedio", "Medicamento"], ["dose", "Dose e hor\xE1rio"], ["quem", "Quem administra"]]],
     ["aMed", "Alergia a medicamento?", [["aMedQual", "Qual medicamento"]]],
@@ -1812,7 +1825,12 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   }
   const val = (k) => {
     const p = k.split(".");
-    return p.length === 3 ? ((S[p[0]] || [])[p[1]] || {})[p[2]] : S[k];
+    let o = S;
+    for (const x of p) {
+      if (o == null) return void 0;
+      o = o[x];
+    }
+    return o;
   };
   const F = document.getElementById("f");
   document.getElementById("nav").innerHTML = SCHEMA.map((s) => `<a href="#${s.id}" data-s="${s.id}" style="--c:${COLORS[s.id]}">${esc(s.t)}</a>`).join("");
@@ -1936,7 +1954,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     persist2();
   });
   F.addEventListener("click", (e) => {
-    var _a, _b;
+    var _a, _b, _c;
     const t = e.target.closest("button,input") || e.target;
     const d = t.dataset || {};
     if (d.next) {
@@ -1961,13 +1979,27 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       (_a = document.getElementById(`f-${i.k}.${n}.${i.cols[0][0]}`)) == null ? void 0 : _a.focus();
       return;
     }
+    if (d.jmais || d.jmenos) {
+      const [n, q, m] = (d.jmais || d.jmenos).split(".");
+      const r = S.jovSaude[+n];
+      const L = Array.isArray(r[q + "Mais"]) ? r[q + "Mais"] : r[q + "Mais"] = [];
+      if (d.jmais) L.push({});
+      else L.splice(+m, 1);
+      persist2();
+      rerender2("jovSaude");
+      if (d.jmais) {
+        const f = JQ.find((x) => x[0] === q)[2][0][0];
+        (_b = document.getElementById(`f-jovSaude.${n}.${q}Mais.${L.length - 1}.${f}`)) == null ? void 0 : _b.focus();
+      }
+      return;
+    }
     if (d.jadd) {
       const k = d.jadd;
       if (!S[k].length) S[k].push({});
       S[k].push({});
       persist2();
       rerender2(k);
-      (_b = document.getElementById(`f-${k}.${S[k].length - 1}.jovem`)) == null ? void 0 : _b.focus();
+      (_c = document.getElementById(`f-${k}.${S[k].length - 1}.jovem`)) == null ? void 0 : _c.focus();
       return;
     }
     if (d.rm) {

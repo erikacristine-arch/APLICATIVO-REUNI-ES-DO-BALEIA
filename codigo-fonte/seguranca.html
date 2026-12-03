@@ -164,8 +164,11 @@ section.card{border-top:5px solid var(--c)}
 .jhead input{color:light-dark(#A3162F,#ff9fb1);font-weight:700}
 .jbody{margin-top:6px}.jq{border-top:1px dashed var(--line);padding:8px 0 4px}
 .jq .ynrow .lbl{font-size:15px}
+.jsubw{margin-top:6px;display:grid;gap:8px}.jrow{display:flex;gap:8px;align-items:flex-end}.jrow .jsub{flex:1;margin-top:0}
+.jbtn,.jcard .x{flex:none;min-height:44px;width:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--mute);font-size:22px;line-height:1;cursor:pointer}
+.jbtn[data-jmais]{border-color:#C81E3C;color:#C81E3C;font-weight:700}
 .jsub{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:6px}.jsub label{font-size:13px;color:var(--mute);display:block;margin-bottom:3px}
-.jsub[hidden],.jbody[hidden],.jhint[hidden]{display:none}
+.jsubw[hidden],.jsub[hidden],.jbody[hidden],.jhint[hidden]{display:none}
 .jhint{font-size:13px;color:var(--mute);margin:6px 0 0}
 .bad .jlist{outline:2px solid var(--red);outline-offset:4px;border-radius:12px}
 .alertbox .lrow input[data-k$=".jovem"]{color:light-dark(#A3162F,#ff9fb1);font-weight:600}
@@ -245,6 +248,7 @@ const SEC=(()=>{let v='';try{v=new URLSearchParams(location.search).get('secao')
 const SECOES=['Ninhada 1','Ninhada 2','Alcateia Lobo Guará','Alcateia Sabiá','Alcateia Túnel do Morcego','Tropa Escoteira Hussardos','Tropa Escoteira Lis de Ouro','Tropa Escoteira Scorpions','Tropa Sênior Botocudos Pankas','Tropa Sênior Kakremaan','Clã Zulu Mac Smyth','Outra'];
 const FRET='Fretado (ônibus/van)',PUB='Transporte público',PART='Carros particulares';
 const JOV=['jovem','Jovem (nome e sobrenome)'];
+const JMAIS={med:'outro medicamento',aMed:'outro medicamento',aPic:'outro inseto',aAlim:'outro alimento',aOut:'outra alergia',cond:'outra condição'};
 const JQ=[['med','Usa medicação?',[['remedio','Medicamento'],['dose','Dose e horário'],['quem','Quem administra']]],
  ['aMed','Alergia a medicamento?',[['aMedQual','Qual medicamento']]],
  ['aPic','Alergia a picada de inseto?',[['aPicQual','Qual inseto e reação']]],
@@ -430,7 +434,7 @@ function visible(i){
   const par=ITEMS[i.when[0]];if(par&&!visible(par))return false;
   const cur=S[i.when[0]];return Array.isArray(cur)?cur.includes(i.when[1]):cur===i.when[1];
 }
-const val=k=>{const p=k.split('.');return p.length===3?((S[p[0]]||[])[p[1]]||{})[p[2]]:S[k]};
+const val=k=>{const p=k.split('.');let o=S;for(const x of p){if(o==null)return undefined;o=o[x]}return o};
 function filled(i){const v=S[i.k];
   if(i.type==='list')return Array.isArray(v)&&v.some(r=>r&&String(r[i.cols[0][0]]||'').trim());
   if(i.type==='jovens')return Array.isArray(v)&&v.some(r=>r&&String(r.jovem||'').trim());
@@ -466,7 +470,7 @@ function jovHTML(i){
   const rows=S[i.k].length?S[i.k]:[{}];
   return `<div class="jlist">${rows.map((r,n)=>{r=r||{};const b=`${i.k}.${n}.`,tem=!!String(r.jovem||'').trim();
     return `<div class="jcard" data-jcard="${n}"><div class="jhead"><div style="flex:1"><label for="f-${b}jovem">Jovem ${n+1} · nome e sobrenome <em style="color:var(--red);font-style:normal">*</em></label><input type="text" id="f-${b}jovem" data-k="${b}jovem" value="${esc(r.jovem)}" placeholder="Ex.: Felipe Souza" autocomplete="off"></div><button type="button" class="x" data-rm="${i.k}.${n}" aria-label="Remover jovem">×</button></div>
-    <div class="jbody"${tem?'':' hidden'}>${JQ.map(([q,l,fs])=>`<div class="jq"><div class="ynrow"><span class="lbl">${esc(l)}</span>${seg(b+q,SN)}</div><div class="jsub" data-jsub="${b+q}"${r[q]==='Sim'?'':' hidden'}>${fs.map(([c,cl])=>`<div><label for="f-${b+c}">${esc(cl)}</label><input type="text" id="f-${b+c}" data-k="${b+c}" value="${esc(r[c])}"></div>`).join('')}</div></div>`).join('')}
+    <div class="jbody"${tem?'':' hidden'}>${JQ.map(([q,l,fs])=>`<div class="jq"><div class="ynrow"><span class="lbl">${esc(l)}</span>${seg(b+q,SN)}</div><div class="jsubw" data-jsub="${b+q}"${r[q]==='Sim'?'':' hidden'}><div class="jrow"><div class="jsub">${fs.map(([c,cl])=>`<div><label for="f-${b+c}">${esc(cl)}</label><input type="text" id="f-${b+c}" data-k="${b+c}" value="${esc(r[c])}"></div>`).join('')}</div><button type="button" class="jbtn" data-jmais="${n}.${q}" aria-label="Adicionar ${JMAIS[q]}" title="Adicionar ${JMAIS[q]}">+</button></div>${(Array.isArray(r[q+'Mais'])?r[q+'Mais']:[]).map((x,m)=>`<div class="jrow"><div class="jsub">${fs.map(([c,cl])=>{const kk=`${b}${q}Mais.${m}.${c}`;return `<div><label for="f-${kk}">${esc(cl)} ${m+2}</label><input type="text" id="f-${kk}" data-k="${kk}" value="${esc((x||{})[c])}"></div>`}).join('')}</div><button type="button" class="jbtn" data-jmenos="${n}.${q}.${m}" aria-label="Remover" title="Remover">×</button></div>`).join('')}</div></div>`).join('')}
     <div class="jq"><label class="lbl" for="f-${b}cuidado">Cuidados e o que fazer em caso de reação ou crise</label><textarea id="f-${b}cuidado" data-k="${b}cuidado" rows="2">${esc(r.cuidado)}</textarea></div></div>
     <p class="jhint"${tem?' hidden':''}>Escreva o nome para abrir as perguntas deste jovem.</p></div>`}).join('')}
   <button type="button" class="btn ghost sm add" data-jadd="${i.k}">+ Adicionar outro jovem</button></div>`;
@@ -570,7 +574,7 @@ function mapInfo(){
   h+=`<a href="${esc(p.url)}" target="_blank" rel="noopener">Abrir no Maps</a>`;el.innerHTML=h;
 }
 let saveT;function persist(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Rascunho muito grande para salvar no navegador')}},300)}
-function setVal(k,v){const p=k.split('.');if(p.length===3){S[p[0]]=S[p[0]]||[];S[p[0]][p[1]]=S[p[0]][p[1]]||{};S[p[0]][p[1]][p[2]]=v}else S[k]=v}
+function setVal(k,v){const p=k.split('.');let o=S;for(let n=0;n<p.length-1;n++){if(o[p[n]]==null)o[p[n]]=/^\d+$/.test(p[n+1])?[]:{};o=o[p[n]]}o[p.at(-1)]=v}
 F.addEventListener('input',e=>{const t=e.target;
   if(t.type==='radio'){setVal(t.name,t.value);if(t.name.split('.').length===3){const sb=F.querySelector(`[data-jsub="${t.name}"]`);if(sb)sb.hidden=t.value!=='Sim'}}
   else if(t.type==='checkbox'){S[t.name]=[...F.querySelectorAll(`input[name="${t.name}"]:checked`)].map(x=>x.value)}
@@ -593,6 +597,9 @@ F.addEventListener('click',e=>{const t=e.target.closest('button,input')||e.targe
   if(d.next){goSection(d.next);return}
   if(d.clr){const [k,n]=d.clr.split('.');S[k][n]={};setPlaceDom(k,+n);persist();refresh();return}
   if(d.add){const i=ITEMS[d.add];if(!S[i.k].length)S[i.k].push({});S[i.k].push({});persist();rerender(i.k);const n=S[i.k].length-1;document.getElementById(`f-${i.k}.${n}.${i.cols[0][0]}`)?.focus();return}
+  if(d.jmais||d.jmenos){const [n,q,m]=(d.jmais||d.jmenos).split('.');const r=S.jovSaude[+n];const L=Array.isArray(r[q+'Mais'])?r[q+'Mais']:(r[q+'Mais']=[]);
+    if(d.jmais)L.push({});else L.splice(+m,1);persist();rerender('jovSaude');
+    if(d.jmais){const f=JQ.find(x=>x[0]===q)[2][0][0];document.getElementById(`f-jovSaude.${n}.${q}Mais.${L.length-1}.${f}`)?.focus()}return}
   if(d.jadd){const k=d.jadd;if(!S[k].length)S[k].push({});S[k].push({});persist();rerender(k);document.getElementById(`f-${k}.${S[k].length-1}.jovem`)?.focus();return}
   if(d.rm){const [k,n]=d.rm.split('.');S[k].splice(+n,1);persist();rerender(k);return}
   if(d.pick){F.querySelector(`input[data-file="${d.pick}"]`).click();return}
@@ -956,9 +963,11 @@ function makePdf(imgAtts,extraPages,allFiles){
       case 'area':return area(i.l,S[i.k],i.min||3);
       case 'list':return table(i);
       case 'jovens':{const sn=(r,q,v)=>r[q]==='Sim'?(v||'Sim'):r[q]==='Não'?'Não':'—';
-        const rows=S[i.k].filter(r=>r&&String(r.jovem||'').trim()).map(r=>{const al=[['aMed','Medicamento'],['aPic','Picada de inseto'],['aAlim','Alimentar'],['aOut','Outra']].filter(([q])=>r[q]==='Sim').map(([q,l])=>l+(r[q+'Qual']?': '+r[q+'Qual']:''));
+        const mais=(r,q,f)=>[f(r),...(Array.isArray(r[q+'Mais'])?r[q+'Mais']:[]).map(f)].filter(Boolean);
+        const rows=S[i.k].filter(r=>r&&String(r.jovem||'').trim()).map(r=>{const al=[['aMed','Medicamento'],['aPic','Picada de inseto'],['aAlim','Alimentar'],['aOut','Outra']].filter(([q])=>r[q]==='Sim').map(([q,l])=>{const qs=mais(r,q,x=>String(x[q+'Qual']||'').trim());return l+(qs.length?': '+qs.join(', '):'')});
+          const meds=mais(r,'med',x=>[x.remedio,x.dose,x.quem?'administra: '+x.quem:''].filter(Boolean).join(' · ')),conds=mais(r,'cond',x=>String(x.condQual||'').trim());
           const anyA=['aMed','aPic','aAlim','aOut'].some(q=>r[q]);
-          return {jovem:r.jovem,med:sn(r,'med',[r.remedio,r.dose,r.quem?'administra: '+r.quem:''].filter(Boolean).join(' · ')||'Sim'),alerg:al.length?al.join('; '):(anyA?'Não':'—'),cond:sn(r,'cond',r.condQual||'Sim'),cuid:r.cuidado||'—'}});
+          return {jovem:r.jovem,med:sn(r,'med',meds.join('\n')||'Sim'),alerg:al.length?al.join('; '):(anyA?'Não':'—'),cond:sn(r,'cond',conds.join(', ')||'Sim'),cuid:r.cuidado||'—'}});
         return table({l:i.l,alert:1,cols:[['jovem','Jovem'],['med','Medicação'],['alerg','Alergias'],['cond','Condição'],['cuid','Cuidados']],ws:[.2,.22,.22,.16,.2]},rows)}
       case 'places':return places(i);
       case 'attach':{const fs=S[i.k];y+=1.2;kv(i.l,fs.length?fs.map(f=>f.name).join(', ')+' (anexo ao final)':'não anexado');y+=1.2;line();return}
