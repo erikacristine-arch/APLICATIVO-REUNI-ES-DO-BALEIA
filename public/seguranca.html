@@ -418,7 +418,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   }, declFichas2 = function() {
     const el = String(S.elaborador || "").trim(), ch = String(S.chefe || "").trim(), mesmo = el && ch && el.toLowerCase() === ch.toLowerCase();
     const quem = el || '(preencha "Elaborado por" na Identifica\xE7\xE3o)';
-    const corpo = mesmo ? `chefe de se\xE7\xE3o e respons\xE1vel por este plano, declaro que revisei pessoalmente as fichas m\xE9dicas de todos os jovens e escotistas que participar\xE3o desta atividade, ${RESTO_FICHAS}` : `respons\xE1vel pela elabora\xE7\xE3o deste plano, declaro que conferi junto \xE0 chefia da se\xE7\xE3o${ch ? " (" + ch + ")" : ""} que as fichas m\xE9dicas de todos os jovens e escotistas que participar\xE3o desta atividade est\xE3o em seu poder, atualizadas e assinadas pelos respons\xE1veis, que estar\xE3o com a chefia durante toda a atividade e que as informa\xE7\xF5es de sa\xFAde necess\xE1rias (medica\xE7\xF5es e hor\xE1rios, alergias, restri\xE7\xF5es alimentares e cuidados especiais) foram repassadas \xE0 equipe de adultos.`;
+    const corpo = mesmo ? `chefe de se\xE7\xE3o e respons\xE1vel por este plano, declaro que revisei pessoalmente as fichas m\xE9dicas de todos os jovens e escotistas que participar\xE3o desta atividade, que elas estar\xE3o atualizadas, assinadas pelos respons\xE1veis e comigo durante toda a atividade, e que as informa\xE7\xF5es de sa\xFAde necess\xE1rias (medica\xE7\xF5es e hor\xE1rios, alergias, restri\xE7\xF5es alimentares e cuidados especiais) ser\xE3o repassadas \xE0 equipe de adultos.` : `respons\xE1vel pela elabora\xE7\xE3o deste plano, declaro que conferi junto \xE0 chefia da se\xE7\xE3o${ch ? " (" + ch + ")" : ""} que as fichas m\xE9dicas de todos os jovens e escotistas que participar\xE3o desta atividade estar\xE3o atualizadas, assinadas pelos respons\xE1veis e em poder da chefia durante toda a atividade, e que as informa\xE7\xF5es de sa\xFAde necess\xE1rias (medica\xE7\xF5es e hor\xE1rios, alergias, restri\xE7\xF5es alimentares e cuidados especiais) ser\xE3o repassadas \xE0 equipe de adultos.`;
     return { quem, corpo };
   }, aceiteHTML2 = function(i) {
     const d = declFichas2();
@@ -1776,7 +1776,6 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     }
     return o;
   };
-  const RESTO_FICHAS = "que est\xE3o atualizadas e assinadas pelos respons\xE1veis, que estar\xE3o com a chefia durante toda a atividade e que as informa\xE7\xF5es de sa\xFAde necess\xE1rias (medica\xE7\xF5es e hor\xE1rios, alergias, restri\xE7\xF5es alimentares e cuidados especiais) foram repassadas \xE0 equipe de adultos.";
   const F = document.getElementById("f");
   document.getElementById("nav").innerHTML = SCHEMA.map((s) => `<a href="#${s.id}" data-s="${s.id}" style="--c:${COLORS[s.id]}">${esc(s.t)}</a>`).join("");
   let DONE = {}, secObs = null;
