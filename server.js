@@ -101,7 +101,10 @@ const api = {
     async apiCount(c) {
         const linhas = await armazem.listar(colecao(c))
         const n = {}
-        for (const r of linhas) n[r.secao] = (n[r.secao] || 0) + 1
+        for (const r of linhas) {
+            if (c === 'seguranca' && String(r.id).startsWith('cadastro_')) continue
+            n[r.secao] = (n[r.secao] || 0) + 1
+        }
         return n
     },
     async apiGet(c, id) {
